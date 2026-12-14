@@ -1,0 +1,8 @@
+# Cloudflare Pages + Workers configuration
+name = "first-horizon-bank"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "build/client"
+
+[build]
+command = "npm run build"

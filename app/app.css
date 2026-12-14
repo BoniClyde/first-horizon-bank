@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────
+   Fonts + main stylesheet are loaded via <link>
+   tags in root.tsx so @import order is never
+   an issue with Tailwind's PostCSS processing.
+───────────────────────────────────────────── */
+
+/* pill slider track (replaces slick carousel) */
+.pill__slider-track {
+  display: flex;
+  overflow: hidden;
+  padding: 0 1rem;
+}
+
+.pill__slider-slide {
+  flex: 0 0 20%;
+  margin: 0 .375rem;
+}
+
+/* pill arrow buttons */
+.pill__slider-arrows {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 1rem;
+  padding: 1.25rem 0 .5rem;
+}
+
+.pill__slider-arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #0e4d90;
+  color: #fff;
+  border: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s;
+}
+
+.pill__slider-arrow:hover:not(:disabled) {
+  background: #1f64ae;
+}
+
+.pill__slider-arrow:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* nav flyout overlay */
+.nav__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .45);
+  z-index: 99;
+}
+
+#navModal {
+  z-index: 100;
+}
+
+.nav__backgroundImg {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 55%;
+  pointer-events: none;
+  opacity: .18;
+  overflow: hidden;
+}
+
+.nav__backgroundImg img {
+  width: 100%;
+}
+
+/* OLB modal */
+.olbModal {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, .45);
+}
+
+.olb__container {
+  background: #fff;
+  width: 320px;
+  min-height: 100vh;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, .2);
+}
+
+.olb__top {
+  background: #0e4d90;
+  padding: 1rem 1.25rem;
+}
+
+.olb__top .container>div {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.olb__title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.olb__login {
+  padding: 1.5rem 1.25rem;
+}
+
+.olb__login .form-group {
+  margin-bottom: 1rem;
+}
+
+.olb__login label {
+  display: block !important;
+  font-size: .85rem;
+  font-weight: 700;
+  margin-bottom: .3rem;
+}
+
+.olb__login .form-control {
+  display: block;
+  width: 100%;
+  padding: .45rem .75rem;
+  font-size: .9rem;
+  border: 1px solid #ced4da;
+  border-radius: .25rem;
+  transition: border-color .15s;
+}
+
+.olb__login .form-control:focus {
+  border-color: #1f64ae;
+  outline: 0;
+}
+
+.olb__login .submit input[type=submit] {
+  display: block !important;
+  width: 100% !important;
+}
+
+.olb__links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .75rem;
+  font-size: .78rem;
+}
+
+.olb__links a {
+  color: #1f64ae;
+}
+
+.header__flyout-close .btn {
+  color: #fff;
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .85rem;
+}
+
+/* testimonials arrows */
+.testimonials__arrows {
+  display: flex !important;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+
+.testimonials__arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #0e4d90;
+  color: #fff;
+  border: none;
+  font-size: 1.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s;
+}
+
+.testimonials__arrow:hover {
+  background: #1f64ae;
+}
+
+/* hvb circle (fan club badge) */
+.hvb__circle {
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 50%;
+  background: #0e4d90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.hvb__circle-text {
+  position: absolute !important;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hvb__circle-text img {
+  width: 80%;
+}
+
+.hvb__circle-icon {
+  position: absolute !important;
+  bottom: .4rem;
+  right: .4rem;
+  color: #fff;
+  font-size: .8rem;
+}
+
+/* accordion card body */
+.card-body {
+  padding: .9375rem 1.5625rem 2.5rem 1.5625rem;
+}
+
+.card-body ul {
+  margin: 0 .9375rem;
+}
+
+/* footer lists */
+.footer__inner-top .footer__links ul.banno-menu li {
+  display: inline-block !important;
+}
+
+.footer__inner-top .footer__links ul.banno-menu>li>span {
+  display: block !important;
+}
+
+.footer__inner-top .footer__links ul.banno-menu li ul li {
+  display: block !important;
+}
+
+.footer__inner-top .footer__links ul.banno-menu li ul li a {
+  display: inline-block !important;
+}
+
+/* scroll-to-top button */
+#scrollTop {
+  background: rgba(255, 255, 255, .15);
+  border: 1px solid rgba(255, 255, 255, .3);
+  color: #fff;
+  border-radius: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s;
+}
+
+#scrollTop:hover {
+  background: rgba(255, 255, 255, .3);
+}
