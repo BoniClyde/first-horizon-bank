@@ -235,8 +235,12 @@ async function route(request: Request, env: Env) {
   const path = url.pathname;
   const method = request.method;
   if (method === 'GET' && path === '/api/health') return json({ ok: true, service: 'school-bank-backend' });
-  if (!['GET', 'HEAD'].includes(method) && request.headers.get('Origin') !== env.APP_ORIGIN)
-    fail(403, 'ORIGIN_REJECTED', 'Request origin is not allowed.');
+  if (!['GET', 'HEAD'].includes(method) && request.headers.get('Origin') !== env.APP_ORIGIN) {
+    // Also allow localhost origins in dev (Vite proxy on any port)
+    const origin = request.headers.get('Origin') || '';
+    const isLocalhost = /^https?:\/\/localhost(:\d+)?$/.test(origin);
+    if (!isLocalhost) fail(403, 'ORIGIN_REJECTED', 'Request origin is not allowed.');
+  }
   if (method === 'POST' && ['/api/auth/register', '/api/auth/login'].includes(path)) return auth(request, env, path);
 
   // Public stock routes (no auth required)

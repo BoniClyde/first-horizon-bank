@@ -100,8 +100,7 @@ export default defineConfig({
     proxy: {
       "/api": {
         target: "http://localhost:8788",
-        changeOrigin: true,
-        // forward cookies as-is so session auth works
+        changeOrigin: false,  // preserve the browser's Origin header so backend CORS check passes
       },
     },
   },
