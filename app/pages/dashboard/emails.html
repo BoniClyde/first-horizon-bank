@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Messages | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select,input{font:inherit;cursor:pointer;color:inherit}
+input{cursor:text}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff}
+aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:1000px;width:100%}
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:21px;font-weight:600}
+.mute{color:var(--mute);font-size:12px}
+.box{background:#fff;border-radius:12px;padding:0;margin-bottom:18px;overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:400px}
+th{text-align:left;color:var(--mute);font-weight:600;padding:12px 16px;border-bottom:2px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover td{background:var(--tint)}
+tbody tr.active-row td{background:#e8f0f9;border-bottom-color:var(--brand)}
+tbody tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-green{background:#dcfce7;color:#15803d}
+.badge-gray{background:#f3f4f6;color:#6b7280}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--brand);display:inline-block;margin-right:4px}
+/* Detail panel */
+.detail-panel{background:#fff;border-radius:12px;padding:24px;margin-bottom:18px;border:2px solid var(--brand)}
+.detail-panel[hidden]{display:none}
+.detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.detail-subject{font-size:17px;font-weight:700}
+.detail-meta{font-size:12px;color:var(--mute);margin-top:4px}
+.detail-body{font-size:13px;line-height:1.7;white-space:pre-wrap;font-family:inherit;background:var(--bg);border-radius:8px;padding:16px;border:1px solid var(--line)}
+.close-btn{background:none;border:1.5px solid var(--line);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;flex:none}
+.close-btn:hover{border-color:var(--brand);color:var(--brand)}
+.empty-state{text-align:center;padding:48px 20px;color:var(--mute)}
+.empty-state svg{width:48px;height:48px;stroke:var(--soft);margin-bottom:12px}
+.empty-state p{font-size:14px;margin-top:4px}
+.spinner-wrap{text-align:center;padding:60px 0;color:var(--mute)}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.app{display:block} aside{flex-direction:row;overflow-x:auto;padding:10px} h4,aside .foot{display:none} .logo{margin-bottom:0} aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px} main{padding:14px}}
+</style></head>
+<body><div class="app">
+
+<aside>
+  <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain"></div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer"><svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/scheduled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Scheduled</a>
+  <a href="/dashboard/stocks"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Investments</a>
+  <a href="/dashboard/notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Account</h4>
+  <a href="/dashboard/beneficiaries"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><path d="M19 8v6M22 11h-6"/></svg>Beneficiaries</a>
+  <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="sidebar-logout"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div><h1>Messages</h1><p class="mute">Your account notifications and email history</p></div>
+  </header>
+
+  <!-- Detail panel (shown when row is clicked) -->
+  <div class="detail-panel" id="detail-panel" hidden>
+    <div class="detail-header">
+      <div>
+        <div class="detail-subject" id="detail-subject"></div>
+        <div class="detail-meta" id="detail-meta"></div>
+      </div>
+      <button class="close-btn" id="detail-close">&#10005; Close</button>
+    </div>
+    <div class="detail-body" id="detail-body">Loading&hellip;</div>
+  </div>
+
+  <div id="email-loading" class="spinner-wrap"><div class="spinner"></div><p>Loading messages&hellip;</p></div>
+  <div id="email-content" style="display:none">
+    <div class="box">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Subject</th><th>Type</th><th>Date</th></tr></thead>
+          <tbody id="email-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  document.getElementById('sidebar-logout').onclick=async()=>{try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}location.href='/login';};
+
+  function fmtDate(s){return new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+
+  function typeBadge(type){
+    if(!type) return '<span class="badge badge-gray">Other</span>';
+    const t=type.toLowerCase();
+    if(t==='transfer_sent') return '<span class="badge badge-blue">Transfer Sent</span>';
+    if(t==='transfer_received') return '<span class="badge badge-green">Transfer Received</span>';
+    return '<span class="badge badge-gray">'+Bank.escape(type.replace(/_/g,' '))+'</span>';
+  }
+
+  let currentActiveRow=null;
+
+  function openDetail(email){
+    const panel=document.getElementById('detail-panel');
+    document.getElementById('detail-subject').textContent=email.subject||'(no subject)';
+    document.getElementById('detail-meta').textContent='Received '+fmtDate(email.created_at||email.createdAt||new Date())+(email.type?' · '+email.type.replace(/_/g,' '):'');
+    document.getElementById('detail-body').textContent='Loading\u2026';
+    panel.hidden=false;
+    panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    /* Fetch full body */
+    const id=email.id;
+    Bank.api('/email-notifications/'+id).then(res=>{
+      const body=res.body||res.email&&res.email.body||res.content||email.body||'(no content)';
+      document.getElementById('detail-body').textContent=body;
+    }).catch(e=>{
+      document.getElementById('detail-body').textContent='Failed to load message: '+e.message;
+    });
+  }
+
+  document.getElementById('detail-close').onclick=function(){
+    document.getElementById('detail-panel').hidden=true;
+    if(currentActiveRow){currentActiveRow.classList.remove('active-row');currentActiveRow=null;}
+  };
+
+  function renderTable(list){
+    const tbody=document.getElementById('email-tbody');
+    if(!list||!list.length){
+      tbody.innerHTML='<tr><td colspan="4"><div class="empty-state">'
+        +'<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M22 6l-10 7L2 6"/></svg>'
+        +'<b>No messages yet</b><p>Transaction confirmations will appear here.</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML=list.map(e=>{
+      const unread=!e.read&&!e.is_read;
+      return '<tr data-id="'+Bank.escape(String(e.id||''))+'" class="email-row">'
+        +'<td style="width:20px">'+(unread?'<span class="unread-dot"></span>':'')+'</td>'
+        +'<td><span style="font-weight:'+(unread?'700':'400')+'">'+Bank.escape(e.subject||'(no subject)')+'</span></td>'
+        +'<td>'+typeBadge(e.type||e.email_type)+'</td>'
+        +'<td class="mute">'+fmtDate(e.created_at||e.createdAt||new Date())+'</td>'
+        +'</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('.email-row').forEach((row,idx)=>{
+      row.onclick=function(){
+        if(currentActiveRow) currentActiveRow.classList.remove('active-row');
+        row.classList.add('active-row');
+        currentActiveRow=row;
+        openDetail(list[idx]);
+      };
+    });
+  }
+
+  async function loadEmails(){
+    try{
+      const res=await Bank.api('/email-notifications');
+      document.getElementById('email-loading').style.display='none';
+      document.getElementById('email-content').style.display='block';
+      renderTable(res.notifications||res.emails||res||[]);
+    }catch(err){
+      if(err.status===401){location.href='/login';return;}
+      document.getElementById('email-loading').innerHTML='<p style="color:#c62828">Unable to load: '+err.message+'</p>';
+    }
+  }
+
+  loadEmails();
+})();
+</script>
+</body></html>

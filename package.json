@@ -6,7 +6,14 @@
     "build": "react-router build",
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
-    "typecheck": "react-router typegen && tsc"
+    "typecheck": "react-router typegen && tsc",
+    "build:worker": "node scripts/build-worker.mjs",
+    "deploy": "npx wrangler deploy",
+    "dev:worker": "node backend/node_modules/wrangler/bin/wrangler.js dev --port 8787",
+    "test:backend": "npm test --prefix backend",
+    "deploy:backend": "npm run deploy --prefix backend",
+    "demo": "npm run build:worker && npm run build:test --prefix backend && node scripts/demo.mjs",
+    "test:browser": "node scripts/test-browser.mjs"
   },
   "dependencies": {
     "@react-router/cloudflare": "^7.18.7",

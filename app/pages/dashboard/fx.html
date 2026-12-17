@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exchange Rates | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select,input{font:inherit;cursor:pointer;color:inherit}
+input{cursor:text}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff}
+aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:1200px;width:100%}
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:21px;font-weight:600}
+.mute{color:var(--mute);font-size:12px}
+.box{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px}
+/* Conversion tool */
+.convert-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.convert-row input{padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;font-size:16px;font-weight:600;width:160px;outline:none;transition:border-color .15s}
+.convert-row input:focus{border-color:var(--brand)}
+.convert-row select{padding:10px 14px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;background:#fff;outline:none}
+.convert-row select:focus{border-color:var(--brand)}
+.convert-eq{font-size:22px;color:var(--mute);font-weight:300}
+.convert-result{font-size:28px;font-weight:700;color:var(--brand);min-width:120px}
+/* Rate cards grid */
+.rates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.rate-card{background:#fff;border-radius:12px;padding:16px 18px;border:1.5px solid var(--line);transition:border-color .15s,box-shadow .15s}
+.rate-card:hover{border-color:var(--soft);box-shadow:0 4px 16px rgba(14,77,144,.08)}
+.rate-card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rate-flag{font-size:28px;line-height:1}
+.rate-code{font-size:20px;font-weight:800;color:var(--ink)}
+.rate-name{font-size:11px;color:var(--mute);margin-top:1px}
+.rate-val{font-size:17px;font-weight:700;margin-bottom:8px}
+.rate-bar-wrap{background:var(--line);border-radius:4px;height:5px;overflow:hidden}
+.rate-bar-fill{height:5px;background:var(--brand);border-radius:4px;transition:width .4s}
+/* Top bar */
+.topbar-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.base-select-wrap{display:flex;align-items:center;gap:10px}
+.base-select-wrap label{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.base-select-wrap select{padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;background:#fff;outline:none}
+.timestamp{font-size:12px;color:var(--mute)}
+.note-box{background:var(--tint);border:1px solid var(--soft);border-radius:10px;padding:12px 16px;font-size:12px;color:var(--brand);margin-bottom:18px}
+.spinner-wrap{text-align:center;padding:60px 0;color:var(--mute)}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.app{display:block} aside{flex-direction:row;overflow-x:auto;padding:10px} h4,aside .foot{display:none} .logo{margin-bottom:0} aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px} main{padding:14px} .convert-row{gap:8px} .convert-result{font-size:20px}}
+</style></head>
+<body><div class="app">
+
+<aside>
+  <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain"></div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer"><svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/scheduled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Scheduled</a>
+  <a href="/dashboard/stocks"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Investments</a>
+  <a href="/dashboard/notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Account</h4>
+  <a href="/dashboard/beneficiaries"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><path d="M19 8v6M22 11h-6"/></svg>Beneficiaries</a>
+  <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="sidebar-logout"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div><h1>Exchange Rates</h1><p class="mute">Live foreign exchange rates</p></div>
+  </header>
+
+  <div class="note-box">&#9432; Rates are indicative. Contact your branch for live dealing rates.</div>
+
+  <!-- Base currency + conversion tool -->
+  <div class="box">
+    <div class="topbar-row">
+      <div class="base-select-wrap">
+        <label for="base-sel">Base Currency</label>
+        <select id="base-sel">
+          <option value="USD">USD — US Dollar</option>
+          <option value="EUR">EUR — Euro</option>
+          <option value="GBP">GBP — British Pound</option>
+        </select>
+      </div>
+      <div class="timestamp" id="last-updated">Last updated: —</div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Currency Converter</div>
+    <div class="convert-row">
+      <span style="font-size:13px;color:var(--mute)">I have</span>
+      <input type="number" id="conv-amount" value="1" min="0" step="any">
+      <select id="conv-from">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+        <option value="GBP">GBP</option>
+      </select>
+      <span class="convert-eq">=</span>
+      <div class="convert-result" id="conv-result">—</div>
+      <select id="conv-to">
+        <option value="EUR">EUR</option>
+        <option value="GBP">GBP</option>
+        <option value="JPY">JPY</option>
+        <option value="CAD">CAD</option>
+        <option value="AUD">AUD</option>
+        <option value="CHF">CHF</option>
+        <option value="CNY">CNY</option>
+        <option value="INR">INR</option>
+        <option value="MXN">MXN</option>
+        <option value="BRL">BRL</option>
+        <option value="SGD">SGD</option>
+        <option value="HKD">HKD</option>
+        <option value="NOK">NOK</option>
+        <option value="SEK">SEK</option>
+        <option value="DKK">DKK</option>
+        <option value="NZD">NZD</option>
+        <option value="ZAR">ZAR</option>
+        <option value="AED">AED</option>
+        <option value="SAR">SAR</option>
+        <option value="KWD">KWD</option>
+        <option value="USD">USD</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="fx-loading" class="spinner-wrap"><div class="spinner"></div><p>Loading rates&hellip;</p></div>
+  <div id="fx-content" style="display:none">
+    <div class="rates-grid" id="rates-grid"></div>
+  </div>
+</main>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  document.getElementById('sidebar-logout').onclick=async()=>{try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}location.href='/login';};
+
+  const FLAGS={EUR:'🇪🇺',GBP:'🇬🇧',JPY:'🇯🇵',CAD:'🇨🇦',AUD:'🇦🇺',CHF:'🇨🇭',CNY:'🇨🇳',INR:'🇮🇳',MXN:'🇲🇽',BRL:'🇧🇷',SGD:'🇸🇬',HKD:'🇭🇰',NOK:'🇳🇴',SEK:'🇸🇪',DKK:'🇩🇰',NZD:'🇳🇿',ZAR:'🇿🇦',AED:'🇦🇪',SAR:'🇸🇦',KWD:'🇰🇼'};
+  const NAMES={EUR:'Euro',GBP:'British Pound',JPY:'Japanese Yen',CAD:'Canadian Dollar',AUD:'Australian Dollar',CHF:'Swiss Franc',CNY:'Chinese Yuan',INR:'Indian Rupee',MXN:'Mexican Peso',BRL:'Brazilian Real',SGD:'Singapore Dollar',HKD:'Hong Kong Dollar',NOK:'Norwegian Krone',SEK:'Swedish Krona',DKK:'Danish Krone',NZD:'New Zealand Dollar',ZAR:'South African Rand',AED:'UAE Dirham',SAR:'Saudi Riyal',KWD:'Kuwaiti Dinar'};
+  const CURRENCIES=Object.keys(FLAGS);
+
+  /* Fallback rates vs USD (used when API unavailable) */
+  const FALLBACK_USD={EUR:0.9187,GBP:0.7892,JPY:149.52,CAD:1.3621,AUD:1.5308,CHF:0.9024,CNY:7.2461,INR:83.14,MXN:17.08,BRL:4.9732,SGD:1.3417,HKD:7.8213,NOK:10.542,SEK:10.421,DKK:6.892,NZD:1.6291,ZAR:18.63,AED:3.6725,SAR:3.7503,KWD:0.3074};
+
+  let ratesVsUSD=Object.assign({},FALLBACK_USD);
+  let baseRate='USD';
+
+  function getRateForBase(code,base){
+    /* All stored vs USD; convert */
+    if(base==='USD') return ratesVsUSD[code]||null;
+    const baseInUSD=ratesVsUSD[base]||1;
+    if(code==='USD') return 1/baseInUSD;
+    return (ratesVsUSD[code]||1)/baseInUSD;
+  }
+
+  function renderGrid(base){
+    const grid=document.getElementById('rates-grid');
+    const vals=CURRENCIES.map(c=>({code:c,rate:getRateForBase(c,base)}));
+    const maxRate=Math.max(...vals.map(v=>v.rate||0),1);
+    grid.innerHTML=vals.map(({code,rate})=>{
+      const pct=Math.round((rate/maxRate)*100);
+      const disp=rate!=null?(rate<1?rate.toFixed(4):rate<10?rate.toFixed(4):rate.toFixed(2)):'—';
+      return '<div class="rate-card">'
+        +'<div class="rate-card-top"><span class="rate-flag">'+(FLAGS[code]||'')+'</span>'
+        +'<div><div class="rate-code">'+code+'</div><div class="rate-name">'+(NAMES[code]||code)+'</div></div></div>'
+        +'<div class="rate-val">'+disp+'</div>'
+        +'<div class="rate-bar-wrap"><div class="rate-bar-fill" style="width:'+pct+'%"></div></div>'
+        +'</div>';
+    }).join('');
+  }
+
+  function updateConverter(){
+    const amount=parseFloat(document.getElementById('conv-amount').value)||0;
+    const from=document.getElementById('conv-from').value;
+    const to=document.getElementById('conv-to').value;
+    let rate;
+    if(from===to){rate=1;}
+    else if(from==='USD'){rate=ratesVsUSD[to]||1;}
+    else if(to==='USD'){rate=1/(ratesVsUSD[from]||1);}
+    else{rate=(ratesVsUSD[to]||1)/(ratesVsUSD[from]||1);}
+    const result=amount*rate;
+    document.getElementById('conv-result').textContent=result.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})+' '+to;
+  }
+
+  document.getElementById('conv-amount').addEventListener('input',updateConverter);
+  document.getElementById('conv-from').addEventListener('change',updateConverter);
+  document.getElementById('conv-to').addEventListener('change',updateConverter);
+  document.getElementById('base-sel').addEventListener('change',function(){
+    baseRate=this.value;
+    renderGrid(baseRate);
+    updateConverter();
+  });
+
+  async function loadRates(){
+    try{
+      const res=await Bank.api('/fx-rates');
+      /* Accept various shapes */
+      const data=res.rates||res;
+      if(data&&typeof data==='object'){
+        CURRENCIES.forEach(c=>{if(data[c]!=null) ratesVsUSD[c]=parseFloat(data[c]);});
+      }
+      const ts=res.updatedAt||res.updated_at||res.timestamp;
+      if(ts) document.getElementById('last-updated').textContent='Last updated: '+new Date(ts).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      else document.getElementById('last-updated').textContent='Last updated: indicative rates';
+    }catch(err){
+      if(err.status===401){location.href='/login';return;}
+      document.getElementById('last-updated').textContent='Using indicative rates';
+    }
+    document.getElementById('fx-loading').style.display='none';
+    document.getElementById('fx-content').style.display='block';
+    renderGrid(baseRate);
+    updateConverter();
+  }
+
+  loadRates();
+})();
+</script>
+</body></html>

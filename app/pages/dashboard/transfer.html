@@ -1,0 +1,237 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send Money | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select,input{font:inherit;cursor:pointer;color:inherit}
+input{cursor:text}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff}
+aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:600px;width:100%}
+
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:21px;font-weight:600} h2{font-size:16px;font-weight:600;margin-bottom:16px} .mute,small{color:var(--mute);font-size:12px} small{display:block}
+.box{background:#fff;border-radius:12px;padding:20px}
+.form-row{margin-bottom:16px}
+.form-row label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.form-row input,.form-row select{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;background:#fff;outline:none;transition:border-color .15s}
+.form-row input:focus,.form-row select:focus{border-color:var(--brand)}
+.recipient-hint{font-size:12px;color:#15803d;font-weight:700;margin-top:5px;min-height:16px}
+.balance-hint{font-size:12px;color:var(--brand);font-weight:600;margin-top:5px}
+.btn-primary{width:100%;background:var(--brand);color:#fff;border:0;border-radius:24px;padding:12px;font-size:14px;font-weight:700;margin-top:8px;transition:background .15s}
+.btn-primary:hover{background:#1f64ae}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:24px;padding:11px;font-size:14px;font-weight:600;margin-top:8px}
+.btn-secondary:hover{background:var(--tint)}
+.feedback{font-size:13px;padding:10px 14px;border-radius:8px;margin-bottom:14px;display:none}
+.feedback.warn{background:#fff8e1;border:1px solid #f4d98a;color:#8a4b0b;display:block}
+.feedback.err{background:#fdecec;border:1px solid #fca5a5;color:#c62828;display:block}
+.confirm-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.confirm-row:last-child{border-bottom:none;font-weight:700;padding-top:12px;font-size:14px}
+.confirm-label{color:var(--mute)}
+.steps{display:flex;align-items:center;gap:0;margin-bottom:22px}
+.step-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute);flex:none;background:#fff;transition:all .2s}
+.step-dot.active{border-color:var(--brand);background:var(--brand);color:#fff}
+.step-dot.done{border-color:#15803d;background:#15803d;color:#fff}
+.step-line{flex:1;height:2px;background:var(--line)}
+.step-line.done{background:#15803d}
+.success-icon{width:60px;height:60px;border-radius:50%;background:#dcfce7;border:2px solid #bbf7d0;display:grid;place-items:center;font-size:24px;margin:0 auto 16px}
+.spinner-wrap{text-align:center;padding:60px 0;color:var(--mute)}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.app{display:block} aside{flex-direction:row;overflow-x:auto;padding:10px} h4,aside .foot{display:none} .logo{margin-bottom:0} aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px} main{padding:14px}}
+</style></head>
+<body><div class="app">
+
+<aside>
+  <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain"></div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/scheduled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Scheduled</a>
+  <a href="/dashboard/stocks"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Investments</a>
+  <a href="/dashboard/notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Account</h4>
+  <a href="/dashboard/beneficiaries"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><path d="M19 8v6M22 11h-6"/></svg>Beneficiaries</a>
+  <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="sidebar-logout"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<main>
+  
+  <header>
+    <div><h1>Send Money</h1><p class="mute">Transfer funds between accounts</p></div>
+    <a href="/dashboard" style="font-size:12px;color:var(--brand);font-weight:600">&#8592; Dashboard</a>
+  </header>
+
+  <div id="transfer-loading" class="spinner-wrap"><div class="spinner"></div><p>Loading&hellip;</p></div>
+
+  <div id="transfer-main" style="display:none">
+
+    <!-- Step indicator -->
+    <div class="steps">
+      <div class="step-dot active" id="step-dot-1">1</div>
+      <div class="step-line" id="step-line-1"></div>
+      <div class="step-dot" id="step-dot-2">2</div>
+      <div class="step-line" id="step-line-2"></div>
+      <div class="step-dot" id="step-dot-3">3</div>
+    </div>
+
+    <!-- Feedback -->
+    <div id="transfer-feedback" role="status" aria-live="polite"></div>
+
+    <!-- Step 1: Details -->
+    <div id="transfer-step-1">
+      <div class="box">
+        <h2>Transfer Details</h2>
+        <form id="transfer-form" novalidate>
+          <div class="form-row">
+            <label for="t-from">From Account</label>
+            <select id="t-from"></select>
+            <div class="balance-hint" id="transfer-balance">Available: &mdash;</div>
+          </div>
+          <div class="form-row">
+            <label for="t-to">Recipient Account Number</label>
+            <input type="text" id="t-to" placeholder="FHB0000000" autocomplete="off">
+            <div class="recipient-hint" id="t-recipient-name"></div>
+          </div>
+          <div id="t-beneficiaries" style="display:none;margin-bottom:12px">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:6px">Saved Recipients</div>
+            <div id="t-bene-list" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          </div>
+          <div class="form-row">
+            <label for="t-amount">Amount (USD)</label>
+            <input type="text" id="t-amount" placeholder="0.00" inputmode="decimal">
+          </div>
+          <div class="form-row">
+            <label for="t-memo">Memo <span style="font-weight:400;text-transform:none">(optional)</span></label>
+            <input type="text" id="t-memo" placeholder="What's it for?" maxlength="140">
+          </div>
+          <button type="submit" class="btn-primary" id="t-submit-btn">Review Transfer</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Step 2: Confirm -->
+    <div id="transfer-step-2" style="display:none">
+      <div class="box">
+        <h2>Confirm Transfer</h2>
+        <div id="transfer-confirm-details"></div>
+        <button class="btn-primary" id="t-confirm-btn">Confirm &amp; Send</button>
+        <button class="btn-secondary" id="t-back-btn">Go Back</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Success -->
+    <div id="transfer-step-3" style="display:none">
+      <div class="box" style="text-align:center;padding:36px 20px">
+        <div class="success-icon">&#10003;</div>
+        <h2 style="color:#15803d;margin-bottom:8px">Transfer Complete</h2>
+        <p class="mute" style="margin-bottom:20px">Your transfer was processed successfully.</p>
+        <div id="transfer-result-details" style="text-align:left;margin-bottom:20px"></div>
+        <a href="/dashboard" class="btn-primary" style="display:block;text-align:center;padding:12px;border-radius:24px;background:var(--brand);color:#fff;font-weight:700">Back to Dashboard</a>
+      </div>
+    </div>
+
+  </div><!-- /transfer-main -->
+</main>
+</div>
+
+<script src="/assets/js/bank.js"></script>
+<script src="/assets/js/transfer.js"></script>
+<script>
+(function(){
+  document.getElementById('sidebar-logout').onclick=async()=>{
+    try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}
+    location.href='/login';
+  };
+
+  /* Step dot sync — observe style changes on steps */
+  function syncSteps(){
+    const s1=document.getElementById('transfer-step-1');
+    const s2=document.getElementById('transfer-step-2');
+    const s3=document.getElementById('transfer-step-3');
+    const d=[null,
+      document.getElementById('step-dot-1'),
+      document.getElementById('step-dot-2'),
+      document.getElementById('step-dot-3')];
+    const l=[null,
+      document.getElementById('step-line-1'),
+      document.getElementById('step-line-2')];
+    let active=1;
+    if(s3&&s3.style.display!=='none') active=3;
+    else if(s2&&s2.style.display!=='none') active=2;
+    for(let i=1;i<=3;i++){
+      d[i].classList.remove('active','done');
+      if(i<active){d[i].classList.add('done');d[i].textContent='\u2713';}
+      else if(i===active){d[i].classList.add('active');d[i].textContent=String(i);}
+      else d[i].textContent=String(i);
+    }
+    for(let j=1;j<=2;j++){
+      l[j].classList.toggle('done',j<active);
+    }
+  }
+  const main=document.getElementById('transfer-main');
+  if(main){
+    new MutationObserver(syncSteps).observe(main,{subtree:true,attributes:true,attributeFilter:['style']});
+  }
+
+  /* Style the transfer-feedback div appropriately */
+  const fb=document.getElementById('transfer-feedback');
+  new MutationObserver(()=>{
+    const txt=fb.textContent.trim();
+    fb.className='feedback'+(txt?' warn':'');
+  }).observe(fb,{characterData:true,childList:true,subtree:true});
+
+  /* Pre-fill recipient from ?to= query param */
+  (function(){
+    const params=new URLSearchParams(location.search);
+    const to=params.get('to');
+    if(to){
+      const inp=document.getElementById('t-to');
+      if(inp) inp.value=to.toUpperCase();
+    }
+  })();
+
+  /* Load beneficiaries for quick-select */
+  (async function(){
+    try{
+      const res=await Bank.api('/beneficiaries');
+      const list=res.beneficiaries||res||[];
+      if(!list.length) return;
+      const wrap=document.getElementById('t-beneficiaries');
+      const beneList=document.getElementById('t-bene-list');
+      const COLORS=['#7c6ee6','#2f9e8f','#d9892b','#d9534f','#3b82c4','#8a9a3b'];
+      beneList.innerHTML=list.map((b,i)=>{
+        const acct=b.account_number||b.accountNumber||'';
+        const name=b.name||'';
+        const col=COLORS[i%COLORS.length];
+        const initials=name.charAt(0).toUpperCase()||'?';
+        return '<button type="button" title="'+Bank.escape(name)+' ('+Bank.escape(acct)+')" '
+          +'style="width:40px;height:40px;border-radius:50%;background:'+col+';color:#fff;border:none;font-weight:700;font-size:14px;cursor:pointer;flex:none;position:relative" '
+          +'onclick="document.getElementById(\'t-to\').value=\''+Bank.escape(acct)+'\';document.getElementById(\'t-to\').dispatchEvent(new Event(\'input\'))">'+Bank.escape(initials)+'</button>';
+      }).join('');
+      wrap.style.display='block';
+    }catch(e){/* beneficiaries not critical */}
+  })();
+})();
+</script>
+</body></html>

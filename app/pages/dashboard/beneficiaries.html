@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beneficiaries | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select,input{font:inherit;cursor:pointer;color:inherit}
+input{cursor:text}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff}
+aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:1100px;width:100%}
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:21px;font-weight:600}
+.mute{color:var(--mute);font-size:12px}
+.box{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:24px;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:background .15s}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:#1f64ae}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:16px;font-weight:600;border:none;cursor:pointer}
+.btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn-outline:hover{border-color:var(--brand);color:var(--brand)}
+.btn-danger{background:#fef2f2;color:#c62828;border:1.5px solid #fecaca}
+.btn-danger:hover{background:#fee2e2}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+th{text-align:left;color:var(--mute);font-weight:600;padding:10px 12px;border-bottom:2px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:12px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc}
+.empty-state{text-align:center;padding:48px 20px;color:var(--mute)}
+.empty-state svg{width:48px;height:48px;stroke:var(--soft);margin-bottom:12px}
+.empty-state p{font-size:14px;margin-top:4px}
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:460px;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.modal h2{font-size:17px;font-weight:700;margin-bottom:20px}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.form-group label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.form-group input{padding:10px 13px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;background:#fff;transition:border-color .15s;outline:none}
+.form-group input:focus{border-color:var(--brand)}
+.modal-footer{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+.alert{padding:11px 15px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:14px;display:none}
+.alert.show{display:flex;align-items:center;gap:8px}
+.alert-danger{background:#fef2f2;color:#c62828;border:1px solid #fecaca}
+.spinner-wrap{text-align:center;padding:60px 0;color:var(--mute)}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.app{display:block} aside{flex-direction:row;overflow-x:auto;padding:10px} h4,aside .foot{display:none} .logo{margin-bottom:0} aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px} main{padding:14px}}
+</style></head>
+<body><div class="app">
+
+<aside>
+  <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain"></div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer"><svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/scheduled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Scheduled</a>
+  <a href="/dashboard/stocks"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Investments</a>
+  <a href="/dashboard/notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Account</h4>
+  <a href="/dashboard/beneficiaries" class="on" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><path d="M19 8v6M22 11h-6"/></svg>Beneficiaries</a>
+  <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="sidebar-logout"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div><h1>Beneficiaries</h1><p class="mute">Your saved recipients</p></div>
+    <button class="btn btn-primary" id="add-btn">&#43; Add Beneficiary</button>
+  </header>
+
+  <div id="bene-loading" class="spinner-wrap"><div class="spinner"></div><p>Loading&hellip;</p></div>
+  <div id="bene-content" style="display:none">
+    <div class="box" style="padding:0;overflow:hidden">
+      <div id="bene-table-wrap" class="table-wrap"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Add Beneficiary Modal -->
+<div class="overlay" id="add-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">Add Beneficiary</h2>
+    <div id="modal-alert" class="alert alert-danger"></div>
+    <form id="add-form" novalidate>
+      <div class="form-group">
+        <label for="f-name">Nickname / Name <span style="color:#c62828">*</span></label>
+        <input type="text" id="f-name" placeholder="e.g. John Smith" required>
+      </div>
+      <div class="form-group">
+        <label for="f-acct">Account Number <span style="color:#c62828">*</span></label>
+        <input type="text" id="f-acct" placeholder="FHB0000000" autocomplete="off" required style="text-transform:uppercase">
+      </div>
+      <div class="form-group">
+        <label for="f-bank">Bank Name</label>
+        <input type="text" id="f-bank" value="First Horizon Bank">
+      </div>
+      <div class="form-group">
+        <label for="f-routing">Routing Number</label>
+        <input type="text" id="f-routing" value="041200100" maxlength="9" inputmode="numeric">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="modal-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="modal-save">Save Beneficiary</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  document.getElementById('sidebar-logout').onclick=async()=>{try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}location.href='/login';};
+
+  function fmtDate(s){return new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+
+  function renderTable(list){
+    const wrap=document.getElementById('bene-table-wrap');
+    if(!list||!list.length){
+      wrap.innerHTML='<div class="empty-state"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><path d="M19 8v6M22 11h-6"/></svg><b>No saved beneficiaries yet</b><p>Add one to speed up future transfers.</p></div>';
+      return;
+    }
+    wrap.innerHTML='<table><thead><tr><th>Name</th><th>Bank</th><th>Account Number</th><th>Routing Number</th><th>Added</th><th>Actions</th></tr></thead>'
+      +'<tbody>'
+      +list.map(b=>'<tr>'
+        +'<td><b>'+Bank.escape(b.name)+'</b></td>'
+        +'<td>'+Bank.escape(b.bank_name||b.bankName||'')+'</td>'
+        +'<td><code style="font-size:12px">'+Bank.escape(b.account_number||b.accountNumber||'')+'</code></td>'
+        +'<td><code style="font-size:12px">'+Bank.escape(b.routing_number||b.routingNumber||'')+'</code></td>'
+        +'<td class="mute">'+fmtDate(b.created_at||b.createdAt||new Date())+'</td>'
+        +'<td style="display:flex;gap:8px;align-items:center">'
+          +'<button class="btn-sm btn-outline" onclick="doTransfer(\''+Bank.escape(b.account_number||b.accountNumber||'')+'\')">Transfer</button>'
+          +'<button class="btn-sm btn-danger" onclick="doDelete(\''+Bank.escape(b.id)+'\',this)">Delete</button>'
+        +'</td>'
+        +'</tr>'
+      ).join('')
+      +'</tbody></table>';
+  }
+
+  window.doTransfer=function(acctNum){
+    location.href='/dashboard/transfer?to='+encodeURIComponent(acctNum);
+  };
+
+  window.doDelete=async function(id,btn){
+    if(!confirm('Remove this beneficiary?')) return;
+    btn.disabled=true; btn.textContent='Deleting\u2026';
+    try{
+      await Bank.api('/beneficiaries/'+id,{method:'DELETE'});
+      loadBeneficiaries();
+    }catch(e){
+      btn.disabled=false; btn.textContent='Delete';
+      alert('Failed: '+e.message);
+    }
+  };
+
+  async function loadBeneficiaries(){
+    try{
+      const res=await Bank.api('/beneficiaries');
+      document.getElementById('bene-loading').style.display='none';
+      document.getElementById('bene-content').style.display='block';
+      renderTable(res.beneficiaries||res||[]);
+    }catch(err){
+      if(err.status===401){location.href='/login';return;}
+      document.getElementById('bene-loading').innerHTML='<p style="color:#c62828">Unable to load: '+err.message+'</p>';
+    }
+  }
+
+  /* Modal */
+  const modal=document.getElementById('add-modal');
+  const form=document.getElementById('add-form');
+  function openModal(){modal.hidden=false; document.getElementById('f-name').focus();}
+  function closeModal(){modal.hidden=true; form.reset(); document.getElementById('modal-alert').classList.remove('show');}
+  document.getElementById('add-btn').onclick=openModal;
+  document.getElementById('modal-cancel').onclick=closeModal;
+  modal.onclick=e=>{if(e.target===modal) closeModal();};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
+
+  /* Auto-uppercase account number */
+  document.getElementById('f-acct').addEventListener('input',function(){this.value=this.value.toUpperCase();});
+
+  /* Routing number: digits only, max 9 */
+  document.getElementById('f-routing').addEventListener('input',function(){
+    this.value=this.value.replace(/\D/g,'').slice(0,9);
+  });
+
+  function showModalError(msg){
+    const el=document.getElementById('modal-alert');
+    el.textContent=msg; el.classList.add('show');
+  }
+
+  form.onsubmit=async function(e){
+    e.preventDefault();
+    const name=document.getElementById('f-name').value.trim();
+    const accountNumber=document.getElementById('f-acct').value.trim().toUpperCase();
+    const bankName=document.getElementById('f-bank').value.trim()||'First Horizon Bank';
+    const routingNumber=document.getElementById('f-routing').value.trim()||'041200100';
+    if(!name){showModalError('Name is required.');return;}
+    if(!accountNumber){showModalError('Account number is required.');return;}
+    if(routingNumber.length!==9){showModalError('Routing number must be 9 digits.');return;}
+    const btn=document.getElementById('modal-save');
+    btn.disabled=true; btn.textContent='Saving\u2026';
+    try{
+      await Bank.api('/beneficiaries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,accountNumber,bankName,routingNumber})});
+      closeModal();
+      loadBeneficiaries();
+    }catch(err){
+      showModalError(err.message||'Failed to save beneficiary.');
+    }finally{btn.disabled=false; btn.textContent='Save Beneficiary';}
+  };
+
+  loadBeneficiaries();
+})();
+</script>
+</body></html>

@@ -5,3 +5,13 @@
 # React Router
 /.react-router/
 /build/
+
+/backend/node_modules/
+/backend/.wrangler/
+/backend/.test-build/
+.wrangler/
+.dev.vars*
+
+
+/test-results/
+/.accounts.json

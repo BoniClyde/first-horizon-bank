@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Bank Demo - Sign In</title>
+<style>
+:root{--brand:#0f4c8f;--tint:#e8f0f9;--ink:#14181d;--mute:#6b7280;--line:#d8dce1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 Lato,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f4f5f6}
+.wrap{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.side{background:var(--brand);color:#fff;padding:40px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700}
+.logo b{width:30px;height:30px;border-radius:8px;background:#fff;color:var(--brand);display:grid;place-items:center}
+.side h2{font-size:38px;line-height:1.2;max-width:420px;margin-bottom:12px}
+.side p{opacity:.8;max-width:380px}
+main{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.box{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:32px}
+.demo{background:#fff8e1;border:1px solid #f4d98a;color:#8a4b0b;border-radius:8px;padding:7px;text-align:center;font-size:12px;font-weight:700;margin-bottom:24px}
+h1{font-size:24px}.mute{color:var(--mute)}
+label{display:block;font-weight:700;font-size:13px;margin:18px 0 6px}
+input[type=text],input[type=password]{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font:inherit}
+input:focus{outline:2px solid var(--brand);border-color:transparent}
+.pw{position:relative}.pw input{padding-right:64px}
+.pw button{position:absolute;right:8px;top:11px;border:0;background:none;color:var(--brand);font:700 12px inherit;font-family:inherit;cursor:pointer;padding:4px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:14px 0 20px;font-size:13px}
+.row label{margin:0;font-weight:400;display:flex;gap:8px;align-items:center}
+a{color:var(--brand);font-weight:700;text-decoration:none}
+.go{width:100%;height:46px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.msg{min-height:20px;margin-top:10px;font-size:13px;text-align:center;color:var(--brand)}
+.foot{text-align:center;border-top:1px solid var(--line);margin-top:8px;padding-top:18px}
+@media(max-width:860px){.wrap{display:block}.side{padding:20px}.side .pitch{display:none}}
+</style></head><body>
+<div class="wrap">
+<section class="side">
+<div class="logo"><b>C</b>Campus Bank</div>
+<div class="pitch"><h2>Practice banking with simulated money.</h2><p>Check balances, send demo transfers and track your activity.</p></div>
+<p class="pitch">School project. No real accounts or funds.</p>
+</section>
+<main><div class="box">
+<div class="demo">School Project: simulated funds, not a real bank</div>
+<h1>Welcome back</h1><p class="mute">Sign in with your demo User ID</p>
+<form id="f">
+<label for="uid">User ID</label>
+<input type="text" id="uid" name="userId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. alice.demo" required>
+<label for="pw">Password</label>
+<div class="pw"><input type="password" id="pw" name="password" autocomplete="current-password" required><button type="button" id="show" aria-pressed="false">Show</button></div>
+<div class="row"><label><input type="checkbox" name="remember"> Remember User ID</label><a href="#">Forgot password?</a></div>
+<button class="go" type="submit">Sign In</button>
+<p class="msg" id="msg" role="status"></p>
+</form>
+<p class="foot mute">Don't have a demo account? <a href="#">Enroll now</a></p>
+</div></main>
+</div>
+<script>
+const pw=document.getElementById('pw'),show=document.getElementById('show');
+show.onclick=()=>{const on=pw.type==='password';pw.type=on?'text':'password';show.textContent=on?'Hide':'Show';show.setAttribute('aria-pressed',on)};
+document.getElementById('f').onsubmit=e=>{e.preventDefault();document.getElementById('msg').textContent='Design preview only. Nothing was sent.'};
+</script>
+</body></html>

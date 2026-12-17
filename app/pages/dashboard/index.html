@@ -1,0 +1,476 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff}
+aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:1280px;width:100%}
+
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px;position:relative}
+h1{font-size:21px;font-weight:600} h2{font-size:19px} .mute,small{color:var(--mute);font-size:12px} small{display:block}
+.tools{display:flex;gap:10px;align-items:center}
+.round{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;position:relative}
+.dot{position:absolute;top:0;right:1px;width:9px;height:9px;border-radius:50%;background:#d62828;display:none}
+.dot.show{display:block}
+.av{width:34px;height:34px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.pop{position:absolute;right:0;top:48px;width:330px;background:#fff;border-radius:14px;box-shadow:0 16px 40px #0003;padding:18px;z-index:5}
+.pop[hidden]{display:none}
+.pop ul{list-style:none} .pop li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pop li:last-child{border-bottom:none}
+.dir{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px}
+.up{background:#fdecec;color:#c62828} .down{background:var(--tint);color:var(--brand)}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.box{background:#fff;border-radius:12px;padding:16px}
+.top{display:grid;grid-template-columns:1fr 1.9fr;gap:16px}
+.left{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.big{font-size:28px;font-weight:500;margin:10px 0 6px}
+.pill{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;background:var(--tint);color:var(--brand)} .pill.bad{background:#fdecec;color:#c62828}
+.card{background:var(--brand);color:#fff;border-radius:16px;padding:24px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;top:0;bottom:0;right:0;width:26%;background:#ffffff14}
+.card div{display:flex;justify-content:space-between;position:relative;z-index:1}
+.num{font-size:21px;letter-spacing:.04em}
+.pair{display:grid;grid-template-columns:1fr 1.9fr;gap:16px}
+.invest{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.invest ul{list-style:none;font-size:12px;margin-top:8px} .invest li::before{content:"●";color:var(--c);margin-right:7px}
+.ring{width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--brand) 0 60%,var(--soft) 0 85%,var(--tint) 0);display:grid;place-items:center;flex:none}
+.ring span{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700}
+.head{display:flex;justify-content:space-between;align-items:center}
+select{border:1px solid var(--line);border-radius:20px;background:none;padding:4px 12px;font-size:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{padding:11px 6px;border-top:1px solid var(--line)}
+.who{display:flex;gap:10px;align-items:center;font-size:13px} .amt{font-weight:600}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:8px} .stat .big{font-size:32px;margin:0} .stat>div:last-child{text-align:right}
+.acts{display:flex;justify-content:space-between;margin:12px 0 18px;text-align:center;font-size:11px}
+.acts button{background:none;border:0;display:grid;justify-items:center;gap:6px} .acts i{width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;color:var(--brand)}
+.people{display:flex;justify-content:space-between;margin:10px 0 18px}
+.cta{display:block;margin:auto;background:var(--ink);color:#fff;border:0;border-radius:24px;padding:10px 20px}
+.bars{display:flex;gap:10px;height:130px;margin-top:14px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:11px;color:var(--mute)}
+.bar i{background:var(--soft);border-radius:8px} .bar.hi i{background:var(--brand)}
+.spinner-wrap{text-align:center;padding:60px 0;color:var(--mute)}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+@media(max-width:760px){.app{display:block} aside{flex-direction:row;overflow-x:auto;padding:10px} h4,aside .foot{display:none} .logo{margin-bottom:0} aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px} main{padding:14px} .top,.pair{grid-template-columns:1fr} .pop{width:100%;right:-10px}}
+</style></head>
+<body><div class="app">
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="logo">
+    <img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain">
+  </div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard" class="on" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/scheduled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Scheduled</a>
+  <a href="/dashboard/stocks">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Investments</a>
+  <a href="/dashboard/notifications" id="sidebar-notif-link">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Others</h4>
+  <a href="/login" id="admin-link" style="display:none">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Admin</a>
+  <h4>Account</h4>
+  <a href="/dashboard/beneficiaries"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><path d="M19 8v6M22 11h-6"/></svg>Beneficiaries</a>
+  <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="dash-logout-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main>
+  
+
+  <!-- Loading state -->
+  <div id="dash-loading" class="spinner-wrap"><div class="spinner"></div><p>Loading your account&hellip;</p></div>
+
+  <!-- App shell (hidden until loaded) -->
+  <div id="dash-main" style="display:none">
+    <header>
+      <div>
+        <h1 id="dash-greeting">Welcome!</h1>
+        <p class="mute">Effortlessly manage your finances with real-time insights</p>
+      </div>
+      <div class="tools">
+        <button class="round" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
+        <button class="round" id="bell" aria-label="Notifications" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>
+          <span class="dot" id="notif-dot"></span>
+        </button>
+        <span class="av" id="topbar-av" style="background:var(--brand)">?</span>
+      </div>
+      <!-- Notifications popover -->
+      <div class="pop" id="pop" hidden>
+        <h2 style="margin-bottom:12px">Notifications</h2>
+        <ul id="pop-notif-list"><li style="color:var(--mute);font-size:13px">Loading&hellip;</li></ul>
+        <a href="/dashboard/notifications" style="display:block;text-align:center;margin-top:12px;font-size:12px;color:var(--brand);font-weight:600">See All Notifications</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+
+        <!-- Card Overview -->
+        <section class="top">
+          <div class="left">
+            <div>
+              <h2>Card Overview</h2>
+              <p class="mute">Track your card balance and recent transactions.</p>
+            </div>
+            <div class="box">
+              <span>Main Balance</span>
+              <div class="big" id="card-balance">$0.00</div>
+              <span class="pill" id="card-status">ACTIVE</span>
+            </div>
+          </div>
+          <div class="card">
+            <div><span class="num"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:34px;width:auto;filter:brightness(0) invert(1);object-fit:contain;vertical-align:middle"></span><span id="card-year"></span></div>
+            <div><span id="card-kind">CHECKING · ACTIVE</span><span>USD</span></div>
+            <div style="display:block">
+              <p class="num" id="card-number">DEMO •••• •••• ••••</p>
+              <p id="card-holder"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Net Worth + Investment -->
+        <section class="pair">
+          <div class="box">
+            <span>Current Net Worth</span>
+            <div class="big" id="net-worth">$0.00</div>
+            <span class="mute">Amount</span> <span class="pill">Live</span>
+          </div>
+          <div class="box invest" id="invest-box">
+            <div>
+              <span class="mute">Investment Performance</span>
+              <div><b style="font-size:19px" id="invest-total">$0.00</b> <span class="mute">invested</span></div>
+              <ul id="invest-list">
+                <li style="--c:var(--brand)">No open trades</li>
+              </ul>
+              <a href="/dashboard/stocks" style="font-size:12px;color:var(--brand);font-weight:600;display:inline-block;margin-top:8px">View All &#8599;</a>
+            </div>
+            <div class="ring" id="invest-ring" style="background:conic-gradient(var(--brand) 0 100%)"><span id="invest-count">0</span></div>
+          </div>
+        </section>
+
+        <!-- Recent Transfer Activity -->
+        <section>
+          <div class="head" style="margin-bottom:12px">
+            <h2>Recent Transfer Activity</h2>
+            <select aria-label="Month" id="txn-month-select">
+              <option>Recent</option>
+            </select>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Date &amp; Time</th><th>Description</th><th>Account</th><th>Amount</th></tr></thead>
+              <tbody id="dash-txn-body">
+                <tr><td colspan="4" style="color:var(--mute);text-align:center;padding:20px">Loading&hellip;</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="head" style="border-top:1px solid var(--line);padding-top:12px;color:var(--brand);font-size:12px;margin-top:4px">
+            <a href="/dashboard/transfer">&#8635; Send Transfer</a>
+            <a href="/dashboard/transactions">View Full Transaction History &#8599;</a>
+          </div>
+        </section>
+
+      </div><!-- /left col -->
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+
+        <!-- Total Income -->
+        <div class="box stat">
+          <div><p>Total<br>Income</p><span style="color:var(--brand)">&#8593;</span></div>
+          <div class="big" id="stat-income">$0.00</div>
+          <div><span class="pill" id="stat-income-pill">+0%</span><small>Last month</small></div>
+        </div>
+
+        <!-- Total Expenses -->
+        <div class="box stat">
+          <div><p>Total<br>Expenses</p><span style="color:#c62828">&#8595;</span></div>
+          <div class="big" id="stat-expenses">$0.00</div>
+          <div><span class="pill bad" id="stat-expenses-pill">-0%</span><small>Last month</small></div>
+        </div>
+
+        <!-- Quick Transfer -->
+        <h2>Quick Transfer</h2>
+        <div class="box">
+          <span class="mute">Transfer to</span>
+          <div class="acts">
+            <button onclick="location.href='/dashboard/transfer'"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></i>Send</button>
+            <button onclick="location.href='/dashboard/transfer'"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14v3h2v7a2 2 0 01-2 2H4zM4 7l11-3v3M16 14h.01"/></svg></i>Top Up</button>
+            <button onclick="location.href='/dashboard/transfer'"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></i>Pay Bills</button>
+            <button onclick="location.href='/register'"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i>New Account</button>
+          </div>
+          <span class="mute">Recent user transfers</span>
+          <div class="people" id="recent-people">
+            <!-- populated by JS -->
+          </div>
+          <button class="cta" onclick="location.href='/dashboard/transfer'">Quick Transfer Now</button>
+        </div>
+
+        <!-- Spending Overview -->
+        <div class="box">
+          <div class="head"><b>Spending Overview</b><select aria-label="Year"><option>2026</option></select></div>
+          <div class="bars" id="spending-bars">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <!-- Exchange Rates Widget -->
+        <div class="box" id="fx-widget">
+          <div class="head"><b>Exchange Rates</b><a href="/dashboard/fx" style="font-size:11px;color:var(--brand)">View all</a></div>
+          <div id="fx-mini" style="margin-top:10px;font-size:12px"></div>
+        </div>
+
+      </div><!-- /right col -->
+    </div><!-- /grid -->
+  </div><!-- /dash-main -->
+</main>
+</div><!-- /app -->
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  /* ---- Notification popover ---- */
+  const bell=document.getElementById('bell'),pop=document.getElementById('pop');
+  bell.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;bell.setAttribute('aria-expanded',!pop.hidden)};
+  document.onclick=e=>{if(!pop.contains(e.target)){pop.hidden=true;bell.setAttribute('aria-expanded',false)}};
+
+  /* ---- Logout ---- */
+  document.getElementById('dash-logout-btn').onclick=async()=>{
+    try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}
+    location.href='/login';
+  };
+
+  /* ---- Helpers ---- */
+  function fmt(c){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);}
+  function fmtDate(s){
+    const d=new Date(s);
+    return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+      +'<br>'+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  }
+  const COLORS=['#7c6ee6','#2f9e8f','#d9892b','#d9534f','#3b82c4','#8a9a3b','#c026d3','#059669'];
+
+  /* ---- Main load ---- */
+  async function load(){
+    try{
+      const [meRes,acctRes,notifRes,txnRes]=await Promise.all([
+        Bank.api('/auth/me'),
+        Bank.api('/accounts'),
+        Bank.api('/notifications'),
+        Bank.api('/transactions?offset=0'),
+      ]);
+
+      const user=meRes.user;
+      const acct=acctRes.accounts[0];
+      const notifs=notifRes.notifications||[];
+      const unread=notifRes.unreadCount||0;
+      const txns=txnRes.transactions||[];
+
+      /* Greeting + avatar */
+      document.getElementById('dash-greeting').textContent='Welcome, '+user.name+'!';
+      document.getElementById('topbar-av').textContent=user.name.charAt(0).toUpperCase();
+
+      /* Admin link */
+      if(user.role==='admin'){
+        const al=document.getElementById('admin-link');
+        al.href='/admin'; al.style.display='flex';
+      }
+
+      /* Card */
+      if(acct){
+        document.getElementById('card-balance').textContent=fmt(acct.balance_cents);
+        document.getElementById('card-status').textContent='CHECKING · '+acct.status.toUpperCase();
+        document.getElementById('card-kind').textContent='CHECKING · '+acct.status.toUpperCase();
+        document.getElementById('card-holder').textContent=user.name;
+        const yr=new Date().getFullYear().toString().slice(-2)+'/'+(new Date().getMonth()+1).toString().padStart(2,'0');
+        document.getElementById('card-year').textContent=yr;
+        const last4=acct.number.slice(-4);
+        document.getElementById('card-number').textContent='DEMO \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 '+last4;
+      }
+
+      /* Net worth = sum of all accounts */
+      const total=acctRes.accounts.reduce((s,a)=>s+a.balance_cents,0);
+      document.getElementById('net-worth').textContent=fmt(total);
+
+      /* Income / expenses from transactions */
+      let income=0,expenses=0;
+      txns.forEach(t=>{
+        if(t.direction==='credit') income+=t.amount_cents;
+        else expenses+=t.amount_cents;
+      });
+      document.getElementById('stat-income').textContent=fmt(income);
+      document.getElementById('stat-expenses').textContent=fmt(expenses);
+
+      /* Notification dot */
+      if(unread>0) document.getElementById('notif-dot').classList.add('show');
+
+      /* Sidebar notification badge */
+      if(unread>0){
+        const link=document.getElementById('sidebar-notif-link');
+        const badge=document.createElement('span');
+        badge.style.cssText='margin-left:auto;background:#d62828;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700';
+        badge.textContent=unread;
+        link.appendChild(badge);
+      }
+
+      /* Popover notifications */
+      const popList=document.getElementById('pop-notif-list');
+      if(notifs.length){
+        popList.innerHTML=notifs.slice(0,5).map(n=>{
+          const credit=n.type==='credit';
+          const amt=n.amount_cents?fmt(n.amount_cents):'';
+          const ago=timeAgo(n.created_at);
+          return '<li><span class="dir '+(credit?'down':'up')+'">'+(credit?'&#8595;':'&#8593;')+'</span>'
+            +'<div>'+Bank.escape(n.message)+(amt?' &mdash; <b>'+amt+'</b>':'')+'<small>'+ago+'</small></div></li>';
+        }).join('');
+      } else {
+        popList.innerHTML='<li style="color:var(--mute);font-size:13px">No notifications yet.</li>';
+      }
+
+      /* Transaction table */
+      const tbody=document.getElementById('dash-txn-body');
+      if(txns.length){
+        tbody.innerHTML=txns.slice(0,5).map((t,i)=>{
+          const credit=t.direction==='credit';
+          const label=t.memo||(credit?t.sender_account:t.recipient_account);
+          const initials=(label||'?').charAt(0).toUpperCase();
+          const col=COLORS[i%COLORS.length];
+          const acctMask=credit?t.sender_account:t.recipient_account;
+          return '<tr>'
+            +'<td>'+fmtDate(t.created_at)+'</td>'
+            +'<td><div class="who"><span class="av" style="background:'+col+'">'+Bank.escape(initials)+'</span>'
+            +'<div><small>'+(t.kind==='funding'?'Funding':(credit?'Transfer from':'Transfer to'))+'</small>'+Bank.escape(label)+'</div></div></td>'
+            +'<td>'+Bank.escape(acctMask)+'</td>'
+            +'<td class="amt">'+(credit?'+':'-')+fmt(t.amount_cents)+'</td>'
+            +'</tr>';
+        }).join('');
+      } else {
+        tbody.innerHTML='<tr><td colspan="4" style="color:var(--mute);text-align:center;padding:20px">No transactions yet.</td></tr>';
+      }
+
+      /* Recent people (unique counterparties from transactions) */
+      const seen=new Set(); const people=[];
+      txns.forEach(t=>{
+        const acct=t.direction==='credit'?t.sender_account:t.recipient_account;
+        if(!seen.has(acct)){seen.add(acct);people.push(acct);}
+      });
+      const peopleEl=document.getElementById('recent-people');
+      if(people.length){
+        peopleEl.innerHTML=people.slice(0,6).map((a,i)=>{
+          const col=COLORS[i%COLORS.length];
+          return '<button class="av" style="background:'+col+'" title="'+Bank.escape(a)+'">'+Bank.escape(a.charAt(0).toUpperCase())+'</button>';
+        }).join('');
+      } else {
+        peopleEl.innerHTML='<span class="mute" style="font-size:12px">No recent transfers</span>';
+      }
+
+      /* Spending bars - last 7 months from transactions */
+      buildSpendingBars(txns);
+
+      /* Investment Performance box */
+      try {
+        const tradesRes = await Bank.api('/my/stock-trades');
+        const openTrades = (tradesRes.trades||[]).filter(t=>t.status==='open');
+        if (openTrades.length) {
+          const totalInvested = openTrades.reduce((s,t)=>s+t.amount_cents,0);
+          document.getElementById('invest-total').textContent = fmt(totalInvested);
+          document.getElementById('invest-count').textContent = openTrades.length;
+          // Group by symbol for ring chart
+          const bySymbol = {};
+          openTrades.forEach(t=>{ bySymbol[t.symbol]=(bySymbol[t.symbol]||0)+t.amount_cents; });
+          const symbols = Object.keys(bySymbol);
+          const RING_COLORS = ['var(--brand)','var(--soft)','#7c6ee6','#2f9e8f','#d9892b'];
+          let pct = 0;
+          const stops = symbols.map((sym,i) => {
+            const share = bySymbol[sym]/totalInvested*100;
+            const start = pct; pct += share;
+            return RING_COLORS[i%RING_COLORS.length]+' '+start.toFixed(1)+'% '+pct.toFixed(1)+'%';
+          });
+          document.getElementById('invest-ring').style.background = 'conic-gradient('+stops.join(',')+')';
+          const list = document.getElementById('invest-list');
+          list.innerHTML = symbols.slice(0,4).map((sym,i)=>{
+            const pctShare = (bySymbol[sym]/totalInvested*100).toFixed(0);
+            return '<li style="--c:'+RING_COLORS[i%RING_COLORS.length]+'">'+Bank.escape(sym)+' ('+pctShare+'%)</li>';
+          }).join('');
+        }
+      } catch(e) { /* stocks not critical */ }
+
+      /* Show */
+      document.getElementById('dash-loading').style.display='none';
+      document.getElementById('dash-main').style.display='block';
+
+    }catch(err){
+      if(err.status===401){location.href='/login';return;}
+      document.getElementById('dash-loading').innerHTML='<p style="color:#c62828">Unable to load: '+err.message+'</p>';
+    }
+  }
+
+  function buildSpendingBars(txns){
+    const months={};
+    const now=new Date();
+    for(let i=6;i>=0;i--){
+      const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+      const key=d.getFullYear()+'-'+(d.getMonth()+1);
+      months[key]={label:d.toLocaleDateString('en-US',{month:'short'}),total:0};
+    }
+    txns.forEach(t=>{
+      if(t.direction!=='debit') return;
+      const d=new Date(t.created_at);
+      const key=d.getFullYear()+'-'+(d.getMonth()+1);
+      if(months[key]) months[key].total+=t.amount_cents;
+    });
+    const keys=Object.keys(months);
+    const vals=keys.map(k=>months[k].total);
+    const max=Math.max(...vals,1);
+    const nowKey=now.getFullYear()+'-'+(now.getMonth()+1);
+    const container=document.getElementById('spending-bars');
+    container.innerHTML=keys.map(k=>{
+      const pct=Math.round((months[k].total/max)*96)+4;
+      const isNow=k===nowKey;
+      return '<div class="bar'+(isNow?' hi':'')+'"><i style="height:'+pct+'%" title="'+months[k].label+': '+fmt(months[k].total)+'"></i><span>'+months[k].label+'</span></div>';
+    }).join('');
+  }
+
+  function timeAgo(iso){
+    const diff=Math.floor((Date.now()-new Date(iso))/1000);
+    if(diff<60) return diff+'s ago';
+    if(diff<3600) return Math.floor(diff/60)+' mins ago';
+    if(diff<86400) return Math.floor(diff/3600)+' hours ago';
+    return Math.floor(diff/86400)+' days ago';
+  }
+
+  load();
+})();
+</script>
+</body></html>

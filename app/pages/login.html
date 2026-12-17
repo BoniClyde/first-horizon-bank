@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign In | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 Lato,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.side{background:var(--brand);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.side-logo{margin-bottom:0}
+.side-logo img{height:36px;width:auto;display:block}
+.pitch h2{font-size:34px;line-height:1.25;max-width:400px;margin-bottom:14px}
+.pitch p{opacity:.8;max-width:380px;line-height:1.6}
+.pitch .sim-label{margin-top:10px;opacity:.6;font-size:12px;font-style:italic}
+main{display:flex;align-items:center;justify-content:center;padding:32px 20px;background:#fff}
+.box{width:100%;max-width:400px}
+.form-logo{margin-bottom:24px}
+.form-logo img{height:30px;width:auto}
+.sim-banner{background:#fff8e1;border:1px solid #f4d98a;color:#8a4b0b;border-radius:8px;padding:7px 10px;text-align:center;font-size:12px;font-weight:700;margin-bottom:22px}
+h1{font-size:24px;font-weight:700;margin-bottom:4px}
+.sub{color:var(--mute);margin-bottom:20px;font-size:13px}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+.field{margin-bottom:16px}
+input[type=text],input[type=password],input[type=email]{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font:inherit;color:var(--ink)}
+input:focus{outline:2px solid var(--brand);border-color:transparent}
+/* password wrap */
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:48px}
+.pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--mute);display:flex;align-items:center;padding:4px}
+.pw-toggle:hover{color:var(--brand)}
+.pw-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* caps warning */
+.caps-warn{display:none;margin-top:5px;font-size:12px;color:#8a4b0b;background:#fff8e1;border:1px solid #f4d98a;border-radius:4px;padding:3px 8px}
+.caps-warn.show{display:block}
+/* row */
+.row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px;font-size:13px}
+.row label{font-weight:400;margin-bottom:0;display:flex;align-items:center;gap:8px}
+a{color:var(--brand);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+/* submit */
+.btn-submit{width:100%;height:46px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed}
+/* message */
+.msg{min-height:18px;margin-top:10px;font-size:13px;text-align:center;color:#c62828}
+.msg.ok{color:#1b7a3e}
+/* footer */
+.foot{text-align:center;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;font-size:13px;color:var(--mute)}
+/* responsive */
+@media(max-width:860px){
+  .wrap{display:block}
+  .side{display:none}
+  main{min-height:100vh;background:var(--bg)}
+  .box{background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 20px #0001}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Left panel -->
+  <section class="side" aria-hidden="true">
+    <div class="side-logo">
+      <img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:61px;width:auto;object-fit:contain;filter:brightness(0) invert(1)">
+    </div>
+    <div class="pitch">
+      <h2>Secure online banking for everyone.</h2>
+      <p>Check balances, send transfers, invest in stocks and track every transaction.</p>
+      
+    </div>
+    <div></div>
+  </section>
+
+  <!-- Right form -->
+  <main>
+    <div class="box">
+      <div class="form-logo">
+        <img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain">
+      </div>
+      
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to your First Horizon account</p>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="uid">User ID</label>
+          <input type="text" id="uid" name="userId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. FHB-0001" required>
+        </div>
+
+        <div class="field">
+          <label for="pw">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="pw" name="password" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false">
+              <!-- eye icon -->
+              <svg id="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eye-closed" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="caps-warn" id="caps-warn">&#9888; Caps Lock is on</div>
+        </div>
+
+        <div class="row">
+          <label><input type="checkbox" id="remember" name="remember"> Remember User ID</label>
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-submit" id="login-btn">Sign In</button>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+
+      <p class="foot">Don&rsquo;t have an account? <a href="/register">Enroll now</a></p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const uidInput = document.getElementById('uid');
+  const pwInput = document.getElementById('pw');
+  const toggle = document.getElementById('pw-toggle');
+  const eyeOpen = document.getElementById('eye-open');
+  const eyeClosed = document.getElementById('eye-closed');
+  const capsWarn = document.getElementById('caps-warn');
+  const rememberBox = document.getElementById('remember');
+  const btn = document.getElementById('login-btn');
+  const msg = document.getElementById('msg');
+
+  // Pre-fill from localStorage
+  const saved = localStorage.getItem('fhb-uid');
+  if (saved) { uidInput.value = saved; rememberBox.checked = true; }
+
+  // Show/hide password toggle
+  toggle.addEventListener('click', function() {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    eyeOpen.style.display = show ? 'none' : '';
+    eyeClosed.style.display = show ? '' : 'none';
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  // Caps Lock detection
+  function checkCaps(e) {
+    if (e.getModifierState) {
+      capsWarn.classList.toggle('show', e.getModifierState('CapsLock'));
+    }
+  }
+  pwInput.addEventListener('keydown', checkCaps);
+  pwInput.addEventListener('keyup', checkCaps);
+
+  // Form submit
+  document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    msg.textContent = '';
+    msg.className = 'msg';
+    const userId = uidInput.value.trim();
+    const password = pwInput.value;
+    if (!userId || !password) { msg.textContent = 'Please enter your User ID and password.'; return; }
+    btn.disabled = true;
+    btn.textContent = 'Signing in\u2026';
+    // Remember User ID
+    if (rememberBox.checked) {
+      localStorage.setItem('fhb-uid', userId);
+    } else {
+      localStorage.removeItem('fhb-uid');
+    }
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ userId, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.textContent = data.error?.message || 'Incorrect User ID or password.';
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+        return;
+      }
+      window.location.href = '/dashboard';
+    } catch (ex) {
+      msg.textContent = 'Network error. Check your connection.';
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+    }
+  });
+})();
+</script>
+</body>
+</html>

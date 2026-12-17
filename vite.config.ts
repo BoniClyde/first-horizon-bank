@@ -11,6 +11,12 @@ const pagesDir = join(appDir, "pages");
 // Map of URL path -> file path (resolved at config time, not request time)
 const pageFiles: Record<string, string> = {
   "/": join(appDir, "index-static.html"),
+  "/login": join(pagesDir, "login.html"),
+  "/register": join(pagesDir, "register.html"),
+  "/dashboard": join(pagesDir, "dashboard/index.html"),
+  "/dashboard/transfer": join(pagesDir, "dashboard/transfer.html"),
+  "/dashboard/transactions": join(pagesDir, "dashboard/transactions.html"),
+  "/dashboard/notifications": join(pagesDir, "dashboard/notifications.html"),
   "/personal/checking": join(pagesDir, "personal/checking.html"),
   "/personal/savings": join(pagesDir, "personal/savings.html"),
   "/personal/debit-cards": join(pagesDir, "personal/debit-cards.html"),

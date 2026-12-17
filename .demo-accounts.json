@@ -1,0 +1,33 @@
+{
+  "url": "http://localhost:8799",
+  "adminUrl": "http://localhost:8799/admin",
+  "accounts": [
+    {
+      "role": "admin",
+      "name": "Classroom Administrator",
+      "email": "admin@classroom.example.test",
+      "password": "4Qk25yEQ4Q_kSkg2pOHsakZobyM",
+      "id": "8319c6fb-2947-4030-a4c7-8a46de47aee5",
+      "account": "DEMO-CA7F713E152942AA",
+      "userId": "admin.fhb"
+    },
+    {
+      "role": "customer",
+      "name": "Alice Demo",
+      "email": "alice@classroom.example.test",
+      "password": "4HvmwyzevaatJdhwUS1mjwA4S6U",
+      "id": "24629e3a-0e9d-432e-afd1-afd00cf0e3b9",
+      "account": "DEMO-92422EA81FB04F1B",
+      "userId": "alice.demo"
+    },
+    {
+      "role": "customer",
+      "name": "Bob Demo",
+      "email": "bob@classroom.example.test",
+      "password": "dZ4LOcII0C8MwdP0TWqcDyM0vhA",
+      "id": "8b8a0581-18b2-4662-928a-f06b6943f1e9",
+      "account": "DEMO-892927D853C14FBF",
+      "userId": "bob.demo"
+    }
+  ]
+}

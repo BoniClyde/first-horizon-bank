@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transactions | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff}
+aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:1100px;width:100%}
+
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:21px;font-weight:600} h2{font-size:19px} .mute,small{color:var(--mute);font-size:12px} small{display:block}
+.box{background:#fff;border-radius:12px;padding:16px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{padding:11px 6px;border-top:1px solid var(--line)}
+.who{display:flex;gap:10px;align-items:center;font-size:13px} .amt{font-weight:600}
+.amt.credit{color:#15803d} .amt.debit{color:#c62828}
+.av{width:34px;height:34px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.pill{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;background:var(--tint);color:var(--brand)}
+.load-more{background:var(--ink);color:#fff;border:0;border-radius:24px;padding:9px 24px;margin:16px auto;display:block;font-size:13px}
+.load-more:disabled{opacity:.5}
+.spinner-wrap{text-align:center;padding:60px 0;color:var(--mute)}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.app{display:block} aside{flex-direction:row;overflow-x:auto;padding:10px} h4,aside .foot{display:none} .logo{margin-bottom:0} aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px} main{padding:14px}}
+</style></head>
+<body><div class="app">
+
+<aside>
+  <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain"></div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions" class="on" aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer"><svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Account</h4>
+  <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="sidebar-logout"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<main>
+  
+  <header>
+    <div><h1>Transactions</h1><p class="mute">Your complete account history</p></div>
+    <a href="/dashboard" style="font-size:12px;color:var(--brand);font-weight:600">&#8592; Dashboard</a>
+  </header>
+  <div id="txns-loading" class="spinner-wrap"><div class="spinner"></div><p>Loading&hellip;</p></div>
+  <div id="txns-main" style="display:none">
+    <div class="box">
+      <div class="head">
+        <h2 style="font-size:15px">All Transactions</h2>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Date &amp; Time</th><th>Description</th><th>Account</th><th>Amount</th></tr></thead>
+          <tbody id="txns-list"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="txns-pagination"></div>
+  </div>
+</main>
+</div>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  document.getElementById('sidebar-logout').onclick=async()=>{
+    try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}
+    location.href='/login';
+  };
+  const COLORS=['#7c6ee6','#2f9e8f','#d9892b','#d9534f','#3b82c4','#8a9a3b','#c026d3','#059669'];
+  function fmt(c){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);}
+  function fmtDate(s){
+    const d=new Date(s);
+    return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'<br>'+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  }
+  let nextOffset=null;
+  async function load(off){
+    try{
+      if(off===0){
+        const me=await Bank.api('/auth/me');
+        if(!me) return;
+      }
+      const data=await Bank.api('/transactions?offset='+off);
+      nextOffset=data.nextOffset;
+      const tbody=document.getElementById('txns-list');
+      const rows=data.transactions.map((t,i)=>{
+        const credit=t.direction==='credit';
+        const isFunding=t.kind==='funding';
+        const label=t.memo||(credit?t.sender_account:t.recipient_account);
+        const col=COLORS[(off+i)%COLORS.length];
+        return '<tr>'
+          +'<td>'+fmtDate(t.created_at)+'</td>'
+          +'<td><div class="who"><span class="av" style="background:'+col+'">'+Bank.escape(label.charAt(0).toUpperCase())+'</span>'
+          +'<div><small>'+(isFunding?'Funding':(credit?'Transfer from':'Transfer to'))+'</small>'+Bank.escape(label)+'</div></div></td>'
+          +'<td>'+(credit?t.sender_account:t.recipient_account)+'</td>'
+          +'<td class="amt '+(credit?'credit':'debit')+'">'+(credit?'+':'-')+fmt(t.amount_cents)+'</td>'
+          +'</tr>';
+      }).join('');
+      if(off===0) tbody.innerHTML=rows||'<tr><td colspan="4" style="color:var(--mute);text-align:center;padding:20px">No transactions yet.</td></tr>';
+      else tbody.innerHTML+=rows;
+      const pg=document.getElementById('txns-pagination');
+      if(nextOffset!==null){
+        pg.innerHTML='';
+        const btn=document.createElement('button');
+        btn.className='load-more'; btn.textContent='Load more';
+        btn.onclick=function(){this.disabled=true;this.textContent='Loading\u2026';load(nextOffset);};
+        pg.appendChild(btn);
+      } else { pg.innerHTML=''; }
+      document.getElementById('txns-loading').style.display='none';
+      document.getElementById('txns-main').style.display='block';
+    }catch(err){
+      if(err.status===401){location.href='/login';return;}
+      document.getElementById('txns-loading').innerHTML='<p style="color:#c62828">Unable to load: '+err.message+'</p>';
+    }
+  }
+  load(0);
+})();
+</script>
+</body></html>

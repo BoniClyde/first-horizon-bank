@@ -1,0 +1,20 @@
+﻿name = "school-bank-backend"
+main = "src/index.ts"
+account_id = "3b531c95c139311cfdecba202dbd8d7e"
+compatibility_date = "2026-12-15"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[vars]
+APP_ORIGIN = "https://first-horizon-bank.osullivanfergus4.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "school-bank-demo"
+database_id = "d55af19e-43fe-457f-9d46-6cdf2ef39336"
+migrations_dir = "migrations"
+
+
+[triggers]
+crons = ["0 * * * *"]

@@ -1,7 +1,16 @@
 import { type RouteConfig, index, route, prefix } from "@react-router/dev/routes";
 
 export default [
+    route("admin", "routes/page.tsx", { id: "admin" }),
     index("routes/home.tsx"),
+
+    // ── Auth & Dashboard ────────────────────────────────────────────
+    route("login", "routes/page.tsx", { id: "login" }),
+    route("register", "routes/page.tsx", { id: "register" }),
+    route("dashboard", "routes/page.tsx", { id: "dashboard" }),
+    route("dashboard/transfer", "routes/page.tsx", { id: "dashboard-transfer" }),
+    route("dashboard/transactions", "routes/page.tsx", { id: "dashboard-transactions" }),
+    route("dashboard/notifications", "routes/page.tsx", { id: "dashboard-notifications" }),
 
     // ── Personal ──────────────────────────────────────────────────────
     route("personal/checking", "routes/page.tsx", { id: "personal-checking" }),

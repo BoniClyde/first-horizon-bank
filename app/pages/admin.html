@@ -1,0 +1,874 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8;--red:#c62828;--green:#15803d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select,textarea{font:inherit;cursor:pointer;color:inherit}
+input,textarea{cursor:text}
+a{color:inherit;text-decoration:none}
+
+/* ── App shell ── */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.logo img{height:48px;width:auto;object-fit:contain}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px;color:var(--ink)}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint);text-decoration:none}
+aside a.on{background:var(--brand);color:#fff} aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── Top bar ── */
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:1rem;font-weight:700;flex:1}
+.topbar-sub{font-size:.75rem;color:var(--mute)}
+.topbar-av{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+
+/* ── Content ── */
+.content{padding:24px 28px;flex:1}
+
+/* ── Page sections (tab panels) ── */
+.panel{display:none} .panel.active{display:block}
+
+/* ── KPI strip ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:#fff;border-radius:12px;padding:16px 18px;border-left:4px solid var(--brand)}
+.kpi.red{border-color:var(--red)} .kpi.green{border-color:var(--green)} .kpi.amber{border-color:#d97706}
+.kpi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:5px}
+.kpi-val{font-size:24px;font-weight:700;color:var(--ink)}
+
+/* ── Box / card ── */
+.box{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px}
+.box-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.box-title{font-size:15px;font-weight:700}
+
+/* ── Table ── */
+.table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc}
+.empty-row{text-align:center;color:var(--mute);padding:24px!important}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;text-transform:uppercase}
+.badge-green{background:#dcfce7;color:var(--green)}
+.badge-red{background:#fee2e2;color:var(--red)}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-gray{background:#f1f5f9;color:var(--mute)}
+
+/* ── Action buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 16px;border-radius:20px;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--brand);color:#fff} .btn-primary:hover{background:#1f64ae}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-ghost{background:none;border:1.5px solid var(--line);color:var(--ink)} .btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
+.btn-danger{background:#fef2f2;color:var(--red);border:1.5px solid #fecaca} .btn-danger:hover{background:#fee2e2}
+.btn-success{background:#f0fdf4;color:var(--green);border:1.5px solid #bbf7d0} .btn-success:hover{background:#dcfce7}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.icon-btn{width:30px;height:30px;border-radius:6px;background:#f8fafc;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mute);transition:all .15s}
+.icon-btn:hover{background:var(--tint);border-color:var(--brand);color:var(--brand)}
+.icon-btn.danger:hover{background:#fee2e2;border-color:#fecaca;color:var(--red)}
+
+/* ── Form elements ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{margin-bottom:14px;display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;background:#fff;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--brand)}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow-y:auto}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-lg{max-width:720px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{width:30px;height:30px;border-radius:50%;background:#f1f5f9;border:none;display:grid;place-items:center;cursor:pointer;font-size:16px;line-height:1;color:var(--mute)}
+.modal-close:hover{background:#e2e8f0}
+.modal-footer{display:flex;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* ── Search bar ── */
+.search-bar{display:flex;gap:10px;margin-bottom:16px}
+.search-bar input{flex:1;padding:9px 14px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+.search-bar input:focus{outline:none;border-color:var(--brand)}
+
+/* ── Alert ── */
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:12px;display:none}
+.alert.show{display:flex;align-items:center;gap:8px}
+.alert-success{background:#f0fdf4;color:var(--green);border:1px solid #bbf7d0}
+.alert-danger{background:#fef2f2;color:var(--red);border:1px solid #fecaca}
+
+/* ── Spinner ── */
+.spinner-wrap{text-align:center;padding:40px;color:var(--mute)}
+.spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Load more ── */
+.load-more-wrap{text-align:center;margin-top:12px}
+
+/* ── Responsive ── */
+@media(max-width:900px){.kpi-strip{grid-template-columns:1fr 1fr} .form-row{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .app{display:block}
+  aside{flex-direction:row;overflow-x:auto;padding:10px;border-right:none;border-bottom:1px solid var(--line)}
+  h4,aside .foot{display:none}
+  .logo{margin-bottom:0}
+  aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px}
+  .content{padding:14px}
+  .kpi-strip{grid-template-columns:1fr 1fr}
+}
+</style></head>
+<body><div class="app">
+
+<!-- ════ SIDEBAR ════ -->
+<aside>
+  <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank"></div>
+  <h4>Admin Menu</h4>
+  <a href="#" class="on" data-panel="dashboard" onclick="switchPanel(this)">
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Overview</a>
+  <a href="#" data-panel="users" onclick="switchPanel(this)">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><circle cx="19" cy="7" r="3"/><path d="M22 21v-1a5 5 0 00-3-4.6"/></svg>Users</a>
+  <a href="#" data-panel="funding" onclick="switchPanel(this)">
+    <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Funding</a>
+  <a href="#" data-panel="stocks" onclick="switchPanel(this)">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Stocks</a>
+  <a href="#" data-panel="trades" onclick="switchPanel(this)">
+    <svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Trades</a>
+  <h4>Quick Links</h4>
+  <a href="/dashboard">
+    <svg viewBox="0 0 24 24"><path d="M3 12L12 3l9 9"/><path d="M9 21V12h6v9"/></svg>Customer View</a>
+  <div class="foot">
+    <button class="nav-btn" id="admin-logout-btn">
+      <svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<main>
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Overview</div>
+      <div class="topbar-sub">First Horizon Bank Administration</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="topbar-av" id="admin-av">A</div>
+      <div style="font-size:13px;font-weight:600" id="admin-name">Admin</div>
+    </div>
+  </div>
+
+  <div id="auth-check" class="spinner-wrap" style="margin:60px auto"><div class="spinner"></div><p>Checking access…</p></div>
+  <div id="admin-shell" style="display:none">
+  <div class="content">
+
+  <!-- ══ OVERVIEW PANEL ══ -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-label">Total Users</div><div class="kpi-val" id="kpi-users">—</div></div>
+      <div class="kpi green"><div class="kpi-label">Total Balance</div><div class="kpi-val" id="kpi-balance">—</div></div>
+      <div class="kpi amber"><div class="kpi-label">Active Stocks</div><div class="kpi-val" id="kpi-stocks">—</div></div>
+      <div class="kpi red"><div class="kpi-label">Open Trades</div><div class="kpi-val" id="kpi-trades">—</div></div>
+    </div>
+    <div class="box">
+      <div class="box-header"><span class="box-title">Recent Funding Grants</span><button class="btn btn-ghost btn-sm" onclick="switchPanel(document.querySelector('[data-panel=funding]'))">View all</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Recipient</th><th>Amount</th><th>Admin</th><th>Memo</th></tr></thead>
+        <tbody id="overview-history"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ══ USERS PANEL ══ -->
+  <div class="panel" id="panel-users">
+    <div class="box">
+      <div class="box-header">
+        <span class="box-title">All Users</span>
+        <button class="btn btn-primary btn-sm" id="create-user-btn">+ Create User</button>
+      </div>
+      <div class="search-bar">
+        <input id="user-search" type="search" placeholder="Search name, email, or account number…" maxlength="100">
+        <button class="btn btn-ghost btn-sm" id="user-search-btn">Search</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>User</th><th>User ID</th><th>Account</th><th>Balance</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="users-tbody"></tbody>
+      </table></div>
+      <div class="load-more-wrap"><button class="btn btn-ghost btn-sm" id="users-more" style="display:none">Load more</button></div>
+    </div>
+  </div>
+
+  <!-- ══ FUNDING PANEL ══ -->
+  <div class="panel" id="panel-funding">
+    <div class="box" style="max-width:520px;margin-bottom:20px">
+      <div class="box-header"><span class="box-title">Add Funds to Account</span></div>
+      <div id="fund-alert" class="alert"></div>
+      <div class="form-group">
+        <label>Recipient Account Number</label>
+        <input id="fund-recipient" placeholder="FHB…" maxlength="40">
+        <span class="hint" id="fund-recipient-hint"></span>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Direction</label>
+          <select id="fund-direction"><option value="credit">Credit (Add funds)</option><option value="debit">Debit (Remove funds)</option></select>
+        </div>
+        <div class="form-group">
+          <label>Amount (USD)</label>
+          <input id="fund-amount" type="text" inputmode="decimal" placeholder="1000.00">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Memo (optional)</label>
+        <input id="fund-memo" maxlength="140" placeholder="Reason for adjustment">
+      </div>
+      <div id="fund-review-box" style="display:none;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;font-size:13px">
+        <div id="fund-review-text"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" id="fund-review-btn">Review</button>
+        <button class="btn btn-primary" id="fund-confirm-btn" style="display:none" disabled>Confirm</button>
+        <button class="btn btn-ghost" id="fund-edit-btn" style="display:none">Edit</button>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-header"><span class="box-title">Funding History</span><button class="btn btn-ghost btn-sm" id="history-refresh-btn">Refresh</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Recipient</th><th>Amount</th><th>Administrator</th><th>Memo / Ref</th></tr></thead>
+        <tbody id="history-tbody"></tbody>
+      </table></div>
+      <div class="load-more-wrap"><button class="btn btn-ghost btn-sm" id="history-more" style="display:none">Load more</button></div>
+    </div>
+  </div>
+
+  <!-- ══ STOCKS PANEL ══ -->
+  <div class="panel" id="panel-stocks">
+    <div class="box">
+      <div class="box-header">
+        <span class="box-title">Manage Stocks</span>
+        <button class="btn btn-primary btn-sm" id="add-stock-btn">+ Add Stock</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Symbol</th><th>Name</th><th>Sector</th><th>Price</th><th>Change</th><th>Profit %</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="stocks-tbody"></tbody>
+      </table></div>
+      <div class="load-more-wrap"><button class="btn btn-ghost btn-sm" id="stocks-more" style="display:none">Load more</button></div>
+    </div>
+  </div>
+
+  <!-- ══ TRADES PANEL ══ -->
+  <div class="panel" id="panel-trades">
+    <div class="box">
+      <div class="box-header"><span class="box-title">All Open Trades</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Customer</th><th>Stock</th><th>Amount</th><th>Est. Profit</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="all-trades-tbody"></tbody>
+      </table></div>
+      <div class="load-more-wrap"><button class="btn btn-ghost btn-sm" id="all-trades-more" style="display:none">Load more</button></div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+  </div><!-- /admin-shell -->
+</main>
+</div><!-- /app -->
+
+<!-- ════ USER MODAL ════ -->
+<div class="overlay" id="user-modal" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="user-modal-title">Create User</span>
+      <button class="modal-close" onclick="closeModal('user-modal')">&#215;</button>
+    </div>
+    <div id="user-modal-alert" class="alert"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name</label><input id="um-name" placeholder="Jane Smith"></div>
+      <div class="form-group"><label>User ID</label><input id="um-userid" placeholder="jane.smith"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Email</label><input id="um-email" type="email" placeholder="jane@example.com"></div>
+      <div class="form-group"><label>Role</label>
+        <select id="um-role"><option value="customer">Customer</option><option value="admin">Administrator</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Password <span class="hint" style="text-transform:none;letter-spacing:0">(min 12 chars — leave blank when editing to keep current)</span></label>
+      <input id="um-password" type="password" placeholder="Minimum 12 characters" autocomplete="new-password">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="um-save-btn">Save</button>
+      <button class="btn btn-ghost" onclick="closeModal('user-modal')">Cancel</button>
+      <div id="um-saving" style="display:none;font-size:13px;color:var(--mute);margin-left:4px;align-self:center">Saving…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CREDIT / DEBIT MODAL (from user row) ════ -->
+<div class="overlay" id="adjust-modal" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="adjust-modal-title">Adjust Balance</span>
+      <button class="modal-close" onclick="closeModal('adjust-modal')">&#215;</button>
+    </div>
+    <div id="adjust-alert" class="alert"></div>
+    <div class="form-group"><label>Account</label><input id="adj-account-display" readonly style="background:#f8fafc;color:var(--mute)"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Direction</label>
+        <select id="adj-direction"><option value="credit">Credit (Add funds)</option><option value="debit">Debit (Remove funds)</option></select>
+      </div>
+      <div class="form-group"><label>Amount (USD)</label><input id="adj-amount" type="text" inputmode="decimal" placeholder="100.00"></div>
+    </div>
+    <div class="form-group"><label>Memo</label><input id="adj-memo" maxlength="140" placeholder="Reason for adjustment"></div>
+    <input type="hidden" id="adj-account-id">
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="adj-save-btn">Confirm</button>
+      <button class="btn btn-ghost" onclick="closeModal('adjust-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STOCK MODAL ════ -->
+<div class="overlay" id="stock-modal" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="stock-modal-title">Add Stock</span>
+      <button class="modal-close" onclick="closeModal('stock-modal')">&#215;</button>
+    </div>
+    <div id="stock-modal-alert" class="alert"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Symbol</label><input id="sm-symbol" maxlength="10" placeholder="AAPL" style="text-transform:uppercase"></div>
+      <div class="form-group"><label>Sector</label><input id="sm-sector" maxlength="60" placeholder="Technology"></div>
+    </div>
+    <div class="form-group"><label>Company Name</label><input id="sm-name" maxlength="100" placeholder="Apple Inc."></div>
+    <div class="form-row">
+      <div class="form-group"><label>Current Price ($)</label><input id="sm-price" type="text" inputmode="decimal" placeholder="198.76"></div>
+      <div class="form-group"><label>Change %</label><input id="sm-change" type="text" inputmode="decimal" placeholder="2.34"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Profit %</label><input id="sm-profit" type="text" inputmode="decimal" placeholder="8.5"></div>
+      <div class="form-group"><label>Duration (hours)</label><input id="sm-duration" type="number" min="1" placeholder="24"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Min Amount ($)</label><input id="sm-min" type="text" inputmode="decimal" placeholder="5.00"></div>
+      <div class="form-group"><label>Max Amount ($)</label><input id="sm-max" type="text" inputmode="decimal" placeholder="50000.00"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Status</label>
+        <select id="sm-status"><option value="1">Active</option><option value="0">Disabled</option></select>
+      </div>
+      <div class="form-group"><label>Featured</label>
+        <select id="sm-featured"><option value="0">No</option><option value="1">Yes</option></select>
+      </div>
+    </div>
+    <input type="hidden" id="sm-editing-id">
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="sm-save-btn">Save Stock</button>
+      <button class="btn btn-ghost" onclick="closeModal('stock-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ TRADES DETAIL MODAL ════ -->
+<div class="overlay" id="trades-modal" hidden>
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="trades-modal-title">Trades</span>
+      <button class="modal-close" onclick="closeModal('trades-modal')">&#215;</button>
+    </div>
+    <div id="trades-modal-alert" class="alert"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Customer</th><th>Account</th><th>Amount</th><th>Profit</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody id="trades-modal-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
+const fmtDate=s=>new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const esc=Bank.escape;
+
+/* ── Helpers ── */
+function flash(id,msg,type){
+  const el=$(id); el.textContent=msg;
+  el.className='alert alert-'+(type||'success')+' show';
+  if(type!=='danger') setTimeout(()=>el.classList.remove('show'),4000);
+}
+function closeModal(id){$(id).hidden=true;}
+window.closeModal=closeModal;
+
+/* ── Panel switching ── */
+let currentPanel='dashboard';
+function switchPanel(el){
+  event.preventDefault();
+  document.querySelectorAll('aside a[data-panel]').forEach(a=>a.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const name=el.dataset.panel;
+  $('panel-'+name).classList.add('active');
+  $('topbar-title').textContent=el.textContent.trim();
+  currentPanel=name;
+  if(name==='users' && !$('users-tbody').children.length) loadUsers();
+  if(name==='funding' && !$('history-tbody').children.length) loadHistory();
+  if(name==='stocks' && !$('stocks-tbody').children.length) loadStocks();
+  if(name==='trades' && !$('all-trades-tbody').children.length) loadAllTrades();
+}
+window.switchPanel=switchPanel;
+
+/* ── Logout ── */
+$('admin-logout-btn').onclick=async()=>{
+  try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}
+  location.href='/login';
+};
+
+/* ══════════════════ USERS ══════════════════ */
+let userOffset=null, userSearch='', editingUserId=null;
+
+async function loadUsers(offset=0){
+  try{
+    const data=await Bank.api('/admin/accounts?q='+encodeURIComponent(userSearch)+'&offset='+offset);
+    if(offset===0) $('users-tbody').innerHTML='';
+    for(const a of data.accounts){
+      const tr=document.createElement('tr');
+      const isBlocked=a.status==='frozen';
+      tr.innerHTML=
+        '<td><div style="font-weight:600">'+esc(a.name)+'</div><div style="font-size:11px;color:var(--mute)">'+esc(a.email)+'</div></td>'
+        +'<td style="font-family:monospace;font-size:12px">'+(a.user_id?esc(a.user_id):'<span style="color:var(--mute)">email login</span>')+'</td>'
+        +'<td style="font-family:monospace;font-size:11px">'+esc(a.number)+'</td>'
+        +'<td>'+fmt(a.balance_cents)+'</td>'
+        +'<td><span class="badge '+(a.role==='admin'?'badge-blue':'badge-gray')+'">'+(a.role||'customer')+'</span></td>'
+        +'<td><span class="badge '+(isBlocked?'badge-red':'badge-green')+'">'+(isBlocked?'Blocked':'Active')+'</span></td>'
+        +'<td></td>';
+      const actCell=tr.querySelector('td:last-child');
+      actCell.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';
+      // Edit
+      const editBtn=document.createElement('button');
+      editBtn.className='btn btn-ghost btn-sm'; editBtn.textContent='Edit';
+      editBtn.onclick=()=>openUserModal(a);
+      // Block / Unblock
+      const blockBtn=document.createElement('button');
+      blockBtn.className='btn btn-sm '+(isBlocked?'btn-success':'btn-danger');
+      blockBtn.textContent=isBlocked?'Unblock':'Block';
+      blockBtn.onclick=()=>blockUser(a.id,!isBlocked,blockBtn,tr);
+      // Credit / Debit
+      const adjBtn=document.createElement('button');
+      adjBtn.className='btn btn-ghost btn-sm'; adjBtn.textContent='Adjust';
+      adjBtn.onclick=()=>openAdjustModal(a);
+      // Fund shortcut
+      const fundBtn=document.createElement('button');
+      fundBtn.className='btn btn-primary btn-sm'; fundBtn.textContent='Fund';
+      fundBtn.onclick=()=>{
+        $('fund-recipient').value=a.number;
+        switchPanel(document.querySelector('[data-panel="funding"]'));
+      };
+      actCell.append(editBtn,blockBtn,adjBtn,fundBtn);
+      $('users-tbody').appendChild(tr);
+    }
+    if(!data.accounts.length && offset===0) $('users-tbody').innerHTML='<tr><td colspan="7" class="empty-row">No users found.</td></tr>';
+    userOffset=data.nextOffset;
+    $('users-more').style.display=userOffset?'inline-flex':'none';
+  }catch(e){$('users-tbody').innerHTML='<tr><td colspan="7" class="empty-row">Error: '+esc(e.message)+'</td></tr>';}
+}
+
+$('user-search-btn').onclick=()=>{userSearch=$('user-search').value.trim();loadUsers(0);};
+$('user-search').onkeydown=e=>{if(e.key==='Enter'){userSearch=$('user-search').value.trim();loadUsers(0);}};
+$('users-more').onclick=()=>loadUsers(userOffset);
+
+function openUserModal(user){
+  editingUserId=user?user.id:null;
+  $('user-modal-title').textContent=user?'Edit User':'Create User';
+  $('um-name').value=user?.name||'';
+  $('um-userid').value=user?.user_id||'';
+  $('um-email').value=user?.email||'';
+  $('um-role').value=user?.role||'customer';
+  $('um-password').value='';
+  $('user-modal-alert').classList.remove('show');
+  $('user-modal').hidden=false;
+}
+$('create-user-btn').onclick=()=>openUserModal(null);
+
+$('um-save-btn').onclick=async function(){
+  const name=$('um-name').value.trim();
+  const email=$('um-email').value.trim();
+  const userId=$('um-userid').value.trim();
+  const role=$('um-role').value;
+  const password=$('um-password').value;
+  if(!name||!email){flash('user-modal-alert','Name and email are required.','danger');return;}
+  if(!editingUserId && password.length<12){flash('user-modal-alert','Password must be at least 12 characters.','danger');return;}
+  this.disabled=true; $('um-saving').style.display='inline';
+  try{
+    if(editingUserId){
+      const patch={name,email,role};
+      if(userId) patch.userId=userId;
+      if(password.length>=12) patch.password=password;
+      await Bank.api('/admin/users/'+editingUserId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)});
+      flash('user-modal-alert','User updated.','success');
+    }else{
+      if(!password){flash('user-modal-alert','Password is required for new users.','danger');this.disabled=false;$('um-saving').style.display='none';return;}
+      await Bank.api('/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,userId:userId||undefined,role,password,simulationAcknowledged:true})});
+      flash('user-modal-alert','User created.','success');
+    }
+    setTimeout(()=>{closeModal('user-modal');loadUsers(0);},900);
+  }catch(e){flash('user-modal-alert',e.message,'danger');}
+  finally{this.disabled=false;$('um-saving').style.display='none';}
+};
+
+async function blockUser(userId,block,btn,tr){
+  if(!confirm((block?'Block':'Unblock')+' this user? '+(block?'Their session will be ended and accounts frozen.':''))) return;
+  btn.disabled=true;
+  try{
+    await Bank.api('/admin/users/'+userId+'/block',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({block})});
+    loadUsers(0);
+  }catch(e){alert('Failed: '+e.message);btn.disabled=false;}
+}
+
+function openAdjustModal(acct){
+  $('adj-account-display').value=acct.number+' — '+acct.name+' ('+fmt(acct.balance_cents)+')';
+  $('adj-account-id').value=acct.id;
+  $('adj-amount').value='';
+  $('adj-memo').value='';
+  $('adj-direction').value='credit';
+  $('adjust-alert').classList.remove('show');
+  $('adjust-modal').hidden=false;
+}
+
+$('adj-save-btn').onclick=async function(){
+  const accountId=$('adj-account-id').value;
+  const direction=$('adj-direction').value;
+  const amount=$('adj-amount').value.trim();
+  const memo=$('adj-memo').value.trim();
+  if(!amount){flash('adjust-alert','Enter an amount.','danger');return;}
+  this.disabled=true;
+  try{
+    const key=crypto.randomUUID();
+    if(direction==='credit'){
+      // Use demo-funding for credits
+      const acctRow=await Bank.api('/admin/accounts?q='+encodeURIComponent($('adj-account-display').value.split('—')[0].trim()));
+      const number=acctRow.accounts[0]?.number||$('adj-account-display').value.split('—')[0].trim();
+      await Bank.api('/admin/demo-funding',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({recipientAccount:number,amount,memo:memo||'Admin credit'})});
+    }else{
+      await Bank.api('/admin/account-adjustment',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({accountId,amount,direction,memo:memo||'Admin debit',idempotencyKey:key})});
+    }
+    flash('adjust-alert','Balance adjusted successfully.','success');
+    setTimeout(()=>{closeModal('adjust-modal');loadUsers(0);},1000);
+  }catch(e){flash('adjust-alert',e.message,'danger');}
+  finally{this.disabled=false;}
+};
+
+/* ══════════════════ FUNDING ══════════════════ */
+let historyOffset=null, pendingFunding=null;
+
+async function loadHistory(offset=0){
+  try{
+    const data=await Bank.api('/admin/funding-history?offset='+offset);
+    if(offset===0) $('history-tbody').innerHTML='';
+    for(const f of data.funding){
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+fmtDate(f.created_at)+'</td>'
+        +'<td>'+esc(f.recipient_name)+'<br><small style="color:var(--mute);font-family:monospace">'+esc(f.recipient_account)+'</small></td>'
+        +'<td style="font-weight:700;color:var(--green)">'+fmt(f.amount_cents)+'</td>'
+        +'<td>'+esc(f.administrator)+'</td>'
+        +'<td>'+esc(f.memo||'')+'<br><small style="color:var(--mute);font-family:monospace;font-size:10px">'+esc(f.id)+'</small></td>';
+      $('history-tbody').appendChild(tr);
+    }
+    if(!data.funding.length && offset===0) $('history-tbody').innerHTML='<tr><td colspan="5" class="empty-row">No funding recorded.</td></tr>';
+    historyOffset=data.nextOffset;
+    $('history-more').style.display=historyOffset?'inline-flex':'none';
+  }catch(e){$('history-tbody').innerHTML='<tr><td colspan="5" class="empty-row">Error: '+esc(e.message)+'</td></tr>';}
+}
+
+$('history-refresh-btn').onclick=()=>loadHistory(0);
+$('history-more').onclick=()=>loadHistory(historyOffset);
+
+// Fund recipient lookup on blur
+$('fund-recipient').addEventListener('blur',async function(){
+  const num=this.value.trim().toUpperCase();
+  if(!num){$('fund-recipient-hint').textContent='';return;}
+  try{
+    const r=await Bank.api('/recipients/lookup?account='+encodeURIComponent(num));
+    $('fund-recipient-hint').textContent='✓ '+r.recipient.name;
+    $('fund-recipient-hint').style.color='var(--green)';
+  }catch(e){
+    $('fund-recipient-hint').textContent='Account not found';
+    $('fund-recipient-hint').style.color='var(--red)';
+  }
+});
+
+$('fund-review-btn').onclick=function(){
+  const recipient=$('fund-recipient').value.trim().toUpperCase();
+  const amount=$('fund-amount').value.trim();
+  const direction=$('fund-direction').value;
+  const memo=$('fund-memo').value.trim();
+  if(!recipient||!amount){flash('fund-alert','Recipient and amount are required.','danger');return;}
+  try{Bank.amount(amount);}catch(e){flash('fund-alert',e.message,'danger');return;}
+  pendingFunding={recipient,amount,direction,memo,key:crypto.randomUUID()};
+  $('fund-review-text').textContent=direction.toUpperCase()+': '+Bank.money(Bank.amount(amount))+' → '+recipient+(memo?' ('+memo+')':'');
+  $('fund-review-box').style.display='block';
+  $('fund-confirm-btn').style.display='inline-flex';
+  $('fund-confirm-btn').disabled=false;
+  $('fund-edit-btn').style.display='inline-flex';
+  this.style.display='none';
+  $('fund-alert').classList.remove('show');
+};
+
+$('fund-edit-btn').onclick=()=>{
+  $('fund-review-box').style.display='none';
+  $('fund-confirm-btn').style.display='none';
+  $('fund-edit-btn').style.display='none';
+  $('fund-review-btn').style.display='inline-flex';
+  pendingFunding=null;
+};
+
+$('fund-confirm-btn').onclick=async function(){
+  if(!pendingFunding) return;
+  this.disabled=true; this.textContent='Processing…';
+  try{
+    const result=await Bank.api('/admin/demo-funding',{method:'POST',
+      headers:{'Content-Type':'application/json','Idempotency-Key':pendingFunding.key},
+      body:JSON.stringify({recipientAccount:pendingFunding.recipient,amount:pendingFunding.amount,memo:pendingFunding.memo||'Admin funding'})});
+    flash('fund-alert','Done! Ref: '+result.transferId,'success');
+    pendingFunding=null;
+    $('fund-recipient').value=''; $('fund-amount').value=''; $('fund-memo').value='';
+    $('fund-recipient-hint').textContent='';
+    $('fund-review-box').style.display='none';
+    this.style.display='none'; $('fund-edit-btn').style.display='none'; $('fund-review-btn').style.display='inline-flex';
+    loadHistory(0);
+  }catch(e){
+    if(e.status&&e.status<500&&![408,409,429].includes(e.status)){
+      flash('fund-alert',e.message,'danger');pendingFunding=null;
+      this.style.display='none';$('fund-edit-btn').style.display='none';$('fund-review-btn').style.display='inline-flex';
+    }else{
+      flash('fund-alert','Result not confirmed. Retry safely — your key is preserved.','danger');
+    }
+  }finally{this.disabled=false;this.textContent='Confirm';}
+};
+
+/* ══════════════════ STOCKS ══════════════════ */
+let stockOffset=null;
+
+async function loadStocks(offset=0){
+  try{
+    const data=await Bank.api('/admin/stocks?offset='+offset);
+    if(offset===0) $('stocks-tbody').innerHTML='';
+    for(const s of data.stocks){
+      const tr=document.createElement('tr');
+      const up=s.change_pct>=0;
+      tr.innerHTML='<td style="font-family:monospace;font-weight:700;color:var(--brand)">'+esc(s.symbol)+'</td>'
+        +'<td>'+esc(s.name)+'</td>'
+        +'<td><span class="badge badge-gray" style="font-size:10px">'+esc(s.sector||'—')+'</span></td>'
+        +'<td>'+fmt(s.current_price_cents)+'</td>'
+        +'<td style="color:'+(up?'var(--green)':'var(--red)')+'">'+(up?'↑':'↓')+Math.abs(s.change_pct).toFixed(2)+'%</td>'
+        +'<td>'+s.profit_pct+'%</td>'
+        +'<td>'+s.duration_hours+'h</td>'
+        +'<td><span class="badge '+(s.status?'badge-green':'badge-red')+'">'+(s.status?'Active':'Off')+'</span></td>'
+        +'<td></td>';
+      const cell=tr.querySelector('td:last-child');
+      cell.style.cssText='display:flex;gap:6px;align-items:center';
+      const editBtn=document.createElement('button');
+      editBtn.className='btn btn-ghost btn-sm';editBtn.textContent='Edit';
+      editBtn.onclick=()=>openStockModal(s);
+      const delBtn=document.createElement('button');
+      delBtn.className='btn btn-danger btn-sm';delBtn.textContent='Delete';
+      delBtn.onclick=()=>deleteStock(s.id,s.symbol,delBtn);
+      const tradesBtn=document.createElement('button');
+      tradesBtn.className='btn btn-ghost btn-sm';tradesBtn.textContent='Trades';
+      tradesBtn.onclick=()=>openTradesModal(s.id,s.symbol);
+      cell.append(editBtn,delBtn,tradesBtn);
+      $('stocks-tbody').appendChild(tr);
+    }
+    if(!data.stocks.length && offset===0) $('stocks-tbody').innerHTML='<tr><td colspan="9" class="empty-row">No stocks yet.</td></tr>';
+    stockOffset=data.nextOffset;
+    $('stocks-more').style.display=stockOffset?'inline-flex':'none';
+  }catch(e){$('stocks-tbody').innerHTML='<tr><td colspan="9" class="empty-row">'+esc(e.message)+'</td></tr>';}
+}
+
+$('stocks-more').onclick=()=>loadStocks(stockOffset);
+$('add-stock-btn').onclick=()=>openStockModal(null);
+
+function openStockModal(s){
+  $('stock-modal-title').textContent=s?'Edit Stock':'Add Stock';
+  $('sm-editing-id').value=s?.id||'';
+  $('sm-symbol').value=s?.symbol||'';
+  $('sm-name').value=s?.name||'';
+  $('sm-sector').value=s?.sector||'';
+  $('sm-price').value=s?(s.current_price_cents/100).toFixed(2):'';
+  $('sm-change').value=s?.change_pct??'';
+  $('sm-profit').value=s?.profit_pct??'';
+  $('sm-duration').value=s?.duration_hours||24;
+  $('sm-min').value=s?(s.min_amount_cents/100).toFixed(2):'';
+  $('sm-max').value=s?(s.max_amount_cents/100).toFixed(2):'';
+  $('sm-status').value=s?(s.status?'1':'0'):'1';
+  $('sm-featured').value=s?(s.featured?'1':'0'):'0';
+  $('stock-modal-alert').classList.remove('show');
+  $('stock-modal').hidden=false;
+}
+
+$('sm-save-btn').onclick=async function(){
+  const id=$('sm-editing-id').value;
+  const symbol=$('sm-symbol').value.trim().toUpperCase();
+  const name=$('sm-name').value.trim();
+  if(!symbol||!name){flash('stock-modal-alert','Symbol and name are required.','danger');return;}
+  const payload={
+    symbol,name,
+    sector:$('sm-sector').value.trim(),
+    current_price_cents:Math.round(parseFloat($('sm-price').value)*100)||0,
+    change_pct:parseFloat($('sm-change').value)||0,
+    profit_pct:parseFloat($('sm-profit').value)||5,
+    duration_hours:parseInt($('sm-duration').value)||24,
+    min_amount_cents:Math.round(parseFloat($('sm-min').value)*100)||100,
+    max_amount_cents:Math.round(parseFloat($('sm-max').value)*100)||10000000,
+    status:parseInt($('sm-status').value),
+    featured:parseInt($('sm-featured').value),
+  };
+  this.disabled=true;this.textContent='Saving…';
+  try{
+    if(id) await Bank.api('/admin/stocks/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    else    await Bank.api('/admin/stocks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    closeModal('stock-modal');loadStocks(0);
+  }catch(e){flash('stock-modal-alert',e.message,'danger');}
+  finally{this.disabled=false;this.textContent='Save Stock';}
+};
+
+async function deleteStock(id,symbol,btn){
+  if(!confirm('Delete '+symbol+'? Cannot be undone.')) return;
+  btn.disabled=true;
+  try{await Bank.api('/admin/stocks/'+id,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});loadStocks(0);}
+  catch(e){alert('Delete failed: '+e.message);btn.disabled=false;}
+}
+
+/* ══════════════════ TRADES ══════════════════ */
+let allTradesOffset=null;
+
+async function loadAllTrades(offset=0){
+  // Load trades across all stocks by iterating stocks
+  // Use admin/stocks listing to get all then show open trades
+  try{
+    // We load from the first stock's trades - actually use the all-trades view if available
+    // For now show trades via first few stocks
+    const stockData=await Bank.api('/admin/stocks?offset=0');
+    if(offset===0) $('all-trades-tbody').innerHTML='';
+    let anyTrades=false;
+    for(const s of stockData.stocks.slice(0,10)){
+      const tData=await Bank.api('/admin/stocks/'+s.id+'/trades?offset=0');
+      for(const t of tData.trades.filter(t=>t.status==='open')){
+        anyTrades=true;
+        const tr=document.createElement('tr');
+        tr.innerHTML='<td>'+esc(t.user_name)+'<br><small style="color:var(--mute)">'+esc(t.user_email)+'</small></td>'
+          +'<td style="font-family:monospace;font-weight:700;color:var(--brand)">'+esc(s.symbol)+'</td>'
+          +'<td>'+fmt(t.amount_cents)+'</td>'
+          +'<td style="color:var(--green)">'+fmt(Math.round(t.amount_cents*s.profit_pct/100))+'</td>'
+          +'<td><span class="badge badge-blue">Open</span></td>'
+          +'<td>'+fmtDate(t.created_at)+'</td>'
+          +'<td></td>';
+        const cell=tr.querySelector('td:last-child');
+        cell.style.cssText='display:flex;gap:6px';
+        const creditBtn=document.createElement('button');
+        creditBtn.className='btn btn-success btn-sm';creditBtn.textContent='Credit';
+        creditBtn.onclick=()=>tradeAction(t.id,'credit',creditBtn);
+        const cancelBtn=document.createElement('button');
+        cancelBtn.className='btn btn-danger btn-sm';cancelBtn.textContent='Cancel';
+        cancelBtn.onclick=()=>tradeAction(t.id,'cancel',cancelBtn);
+        cell.append(creditBtn,cancelBtn);
+        $('all-trades-tbody').appendChild(tr);
+      }
+    }
+    if(!anyTrades && offset===0) $('all-trades-tbody').innerHTML='<tr><td colspan="7" class="empty-row">No open trades.</td></tr>';
+  }catch(e){$('all-trades-tbody').innerHTML='<tr><td colspan="7" class="empty-row">'+esc(e.message)+'</td></tr>';}
+}
+
+async function openTradesModal(stockId,symbol){
+  $('trades-modal-title').textContent='Trades — '+symbol;
+  $('trades-modal-tbody').innerHTML='<tr><td colspan="7" class="empty-row">Loading…</td></tr>';
+  $('trades-modal-alert').classList.remove('show');
+  $('trades-modal').hidden=false;
+  try{
+    const data=await Bank.api('/admin/stocks/'+stockId+'/trades?offset=0');
+    $('trades-modal-tbody').innerHTML='';
+    for(const t of data.trades){
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+esc(t.user_name)+'</td>'
+        +'<td style="font-family:monospace;font-size:11px">'+esc(t.account_number)+'</td>'
+        +'<td>'+fmt(t.amount_cents)+'</td>'
+        +'<td>'+(t.profit_cents?fmt(t.profit_cents):'—')+'</td>'
+        +'<td><span class="badge '+(t.status==='open'?'badge-blue':t.status==='credited'?'badge-green':'badge-red')+'">'+esc(t.status)+'</span></td>'
+        +'<td>'+fmtDate(t.created_at)+'</td>'
+        +'<td></td>';
+      const cell=tr.querySelector('td:last-child');
+      cell.style.cssText='display:flex;gap:6px';
+      if(t.status==='open'){
+        const cb=document.createElement('button');cb.className='btn btn-success btn-sm';cb.textContent='Credit';
+        cb.onclick=async()=>tradeAction(t.id,'credit',cb,()=>openTradesModal(stockId,symbol));
+        const xb=document.createElement('button');xb.className='btn btn-danger btn-sm';xb.textContent='Cancel';
+        xb.onclick=async()=>tradeAction(t.id,'cancel',xb,()=>openTradesModal(stockId,symbol));
+        cell.append(cb,xb);
+      }
+      $('trades-modal-tbody').appendChild(tr);
+    }
+    if(!data.trades.length) $('trades-modal-tbody').innerHTML='<tr><td colspan="7" class="empty-row">No trades.</td></tr>';
+  }catch(e){flash('trades-modal-alert',e.message,'danger');}
+}
+
+async function tradeAction(id,action,btn,refresh){
+  if(!confirm('Confirm '+action+' for trade?')) return;
+  btn.disabled=true;
+  try{
+    await Bank.api('/admin/stock-trades/'+id+'/action',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+    if(refresh) refresh(); else loadAllTrades(0);
+  }catch(e){alert(e.message);btn.disabled=false;}
+}
+
+/* ══════════════════ BOOT ══════════════════ */
+(async function boot(){
+  try{
+    const me=await Bank.api('/auth/me');
+    if(me.user.role!=='admin'){
+      $('auth-check').innerHTML='<p style="color:var(--red);font-weight:700">Administrator access is required.</p>';
+      return;
+    }
+    $('admin-av').textContent=me.user.name.charAt(0).toUpperCase();
+    $('admin-name').textContent=me.user.name;
+    $('auth-check').style.display='none';
+    $('admin-shell').style.display='block';
+
+    // Load overview data
+    const [accts,stocksData]=await Promise.all([
+      Bank.api('/admin/accounts?q=&offset=0'),
+      Bank.api('/admin/stocks?offset=0'),
+    ]);
+    $('kpi-users').textContent=accts.accounts.length+(accts.nextOffset?'+':'');
+    const totalBal=accts.accounts.reduce((s,a)=>s+(a.balance_cents||0),0);
+    $('kpi-balance').textContent=fmt(totalBal);
+    $('kpi-stocks').textContent=stocksData.stocks.filter(s=>s.status).length;
+    // Count open trades
+    let openTrades=0;
+    for(const s of stocksData.stocks.slice(0,5)){
+      try{const td=await Bank.api('/admin/stocks/'+s.id+'/trades?offset=0');openTrades+=td.trades.filter(t=>t.status==='open').length;}catch{}
+    }
+    $('kpi-trades').textContent=openTrades+(openTrades===0?'':'+');
+
+    // Overview history
+    const hist=await Bank.api('/admin/funding-history?offset=0');
+    $('overview-history').innerHTML=hist.funding.slice(0,5).map(f=>
+      '<tr><td>'+fmtDate(f.created_at)+'</td>'
+      +'<td>'+esc(f.recipient_name)+'</td>'
+      +'<td style="color:var(--green);font-weight:700">'+fmt(f.amount_cents)+'</td>'
+      +'<td>'+esc(f.administrator)+'</td>'
+      +'<td>'+esc(f.memo||'')+'</td></tr>'
+    ).join('')||'<tr><td colspan="5" class="empty-row">No grants yet.</td></tr>';
+
+  }catch(e){
+    if(e.status===401) location.href='/login';
+    else $('auth-check').innerHTML='<p style="color:var(--red)">'+esc(e.message)+'</p>';
+  }
+})();
+
+})();
+</script>
+</body></html>

@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cards | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff} aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:960px;width:100%}
+
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:21px;font-weight:600} h2{font-size:15px;font-weight:700;margin-bottom:12px}
+.mute{color:var(--mute);font-size:12px}
+.box{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px}
+/* Payment card */
+.pay-card{background:linear-gradient(135deg,#0e4d90 0%,#1f64ae 60%,#48a3db 100%);color:#fff;border-radius:20px;padding:28px 28px 24px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(14,77,144,.35);max-width:380px}
+.pay-card::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.07)}
+.pay-card::after{content:'';position:absolute;bottom:-30px;right:20px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.05)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.card-logo{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.card-chip{width:34px;height:26px;border-radius:5px;background:linear-gradient(135deg,#f4d03f,#e8b923);opacity:.9}
+.card-num{font-size:18px;letter-spacing:.18em;font-family:'Courier New',monospace;position:relative;z-index:1;margin:16px 0 8px}
+.card-bottom{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1}
+.card-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;opacity:.7;margin-bottom:2px}
+.card-val{font-size:13px;font-weight:600}
+.card-network{font-size:11px;font-weight:800;letter-spacing:.05em;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:12px}
+/* Frozen */
+.pay-card.frozen{background:linear-gradient(135deg,#374151,#4b5563,#6b7280)}
+.frozen-overlay{position:absolute;inset:0;background:rgba(0,0,0,.35);border-radius:20px;display:flex;align-items:center;justify-content:center;z-index:2}
+.frozen-badge{background:#ef4444;color:#fff;font-size:12px;font-weight:800;padding:6px 18px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase}
+/* Actions */
+.card-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.action-btn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:24px;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:all .15s}
+.btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn-outline:hover{border-color:var(--brand);color:var(--brand)}
+.btn-danger{background:#fef2f2;color:#c62828;border:1.5px solid #fecaca}
+.btn-danger:hover{background:#fee2e2}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:#1f64ae}
+/* Detail rows */
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:12px;color:var(--mute);font-weight:600}
+.detail-val{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.copy-btn{background:var(--tint);border:none;border-radius:6px;padding:3px 8px;font-size:11px;color:var(--brand);font-weight:700;cursor:pointer}
+.copy-btn:hover{background:var(--soft);color:#fff}
+/* Status badge */
+.status-badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;text-transform:uppercase}
+.status-active{background:#dcfce7;color:#15803d}
+.status-frozen{background:#fee2e2;color:#c62828}
+/* Alert */
+.alert{padding:11px 15px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:14px;display:none}
+.alert.show{display:flex;align-items:center;gap:8px}
+.alert-success{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+.alert-warn{background:#fff8e1;border:1px solid #f4d98a;color:#8a4b0b}
+/* Spinner */
+.spinner-wrap{text-align:center;padding:60px 0;color:var(--mute)}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){.app{display:block} aside{flex-direction:row;overflow-x:auto;padding:10px} h4,aside .foot{display:none} .logo{margin-bottom:0} aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px} main{padding:14px} .pay-card{max-width:100%}}
+</style></head>
+<body><div class="app">
+<aside>
+  <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain"></div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer"><svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/scheduled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Scheduled</a>
+  <a href="/dashboard/stocks"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Investments</a>
+  <a href="/dashboard/notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Account</h4>
+  <a href="/dashboard/beneficiaries"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><path d="M19 8v6M22 11h-6"/></svg>Beneficiaries</a>
+  <a href="/dashboard/cards" class="on" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="sidebar-logout"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<main>
+  
+  <header>
+    <div><h1>Cards</h1><p class="mute">Manage your account cards and details</p></div>
+    <a href="/dashboard" style="font-size:12px;color:var(--brand);font-weight:600">&#8592; Dashboard</a>
+  </header>
+  <div id="loading" class="spinner-wrap"><div class="spinner"></div><p>Loading your cards&hellip;</p></div>
+  <div id="main-content" style="display:none">
+    <div id="alert-msg" class="alert alert-success" role="status"></div>
+    <div id="cards-grid"></div>
+  </div>
+</main>
+</div>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  document.getElementById('sidebar-logout').onclick=async()=>{try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}location.href='/login';};
+
+  function fmt(c){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);}
+  function flash(msg,type='success'){
+    const el=document.getElementById('alert-msg');
+    el.textContent=msg; el.className='alert alert-'+(type==='success'?'success':'warn')+' show';
+    setTimeout(()=>el.classList.remove('show'),3000);
+  }
+  function copyText(text,btn){
+    navigator.clipboard.writeText(text).then(()=>{
+      const orig=btn.textContent; btn.textContent='Copied!';
+      setTimeout(()=>{btn.textContent=orig;},1500);
+    });
+  }
+
+  async function run(){
+    try{
+      const [meRes,acctRes]=await Promise.all([Bank.api('/auth/me'),Bank.api('/accounts')]);
+      const user=meRes.user;
+      const accounts=acctRes.accounts;
+      document.getElementById('loading').style.display='none';
+      document.getElementById('main-content').style.display='block';
+
+      const grid=document.getElementById('cards-grid');
+      if(!accounts.length){
+        grid.innerHTML='<div style="text-align:center;padding:40px;color:var(--mute)">No accounts found.</div>';
+        return;
+      }
+
+      grid.innerHTML=accounts.map((acct,i)=>{
+        const frozen=acct.status==='frozen';
+        const last4=acct.number.slice(-4);
+        const yr=new Date().getFullYear().toString().slice(-2)+'/'+(new Date().getMonth()+1).toString().padStart(2,'0');
+        return `
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start;margin-bottom:28px;flex-wrap:wrap" id="card-block-${acct.id}">
+          <div>
+            <div class="pay-card${frozen?' frozen':''}">
+              ${frozen?'<div class="frozen-overlay"><span class="frozen-badge">&#10006; Frozen</span></div>':''}
+              <div class="card-top">
+                <div class="card-logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:37px;width:auto;filter:brightness(0) invert(1);object-fit:contain"></div>
+                <div class="card-chip"></div>
+              </div>
+              <div class="card-num">DEMO &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; ${Bank.escape(last4)}</div>
+              <div class="card-bottom">
+                <div>
+                  <div class="card-label">Card Holder</div>
+                  <div class="card-val">${Bank.escape(user.name)}</div>
+                </div>
+                <div>
+                  <div class="card-label">Valid Thru</div>
+                  <div class="card-val">${yr}</div>
+                </div>
+                <div class="card-network">VISA</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              ${frozen
+                ? `<button class="action-btn btn-primary" onclick="toggleFreeze('${acct.id}',false)">&#10003; Unfreeze Card</button>`
+                : `<button class="action-btn btn-danger" onclick="toggleFreeze('${acct.id}',true)">&#10052; Freeze Card</button>`
+              }
+              <button class="action-btn btn-outline" onclick="copyText('${acct.number}',this)">&#128203; Copy Number</button>
+            </div>
+          </div>
+          <div class="box" style="margin-bottom:0">
+            <h2>Account Details</h2>
+            <div class="detail-row">
+              <span class="detail-label">Account Number</span>
+              <span class="detail-val">${Bank.escape(acct.number)} <button class="copy-btn" onclick="copyText('${acct.number}',this)">Copy</button></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Routing Number</span>
+              <span class="detail-val">${Bank.escape(acct.routing_number||'041200100')} <button class="copy-btn" onclick="copyText('${acct.routing_number||'041200100'}',this)">Copy</button></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Account Type</span>
+              <span class="detail-val">Checking Account</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Currency</span>
+              <span class="detail-val">USD &mdash; US Dollar</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Available Balance</span>
+              <span class="detail-val" style="font-size:16px;color:var(--brand)">${fmt(acct.balance_cents)}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Status</span>
+              <span class="detail-val"><span class="status-badge ${frozen?'status-frozen':'status-active'}" id="status-badge-${acct.id}">${frozen?'&#10006; Frozen':'&#10003; Active'}</span></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Card Network</span>
+              <span class="detail-val">Visa Debit Card</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Account Holder</span>
+              <span class="detail-val">${Bank.escape(user.name)}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Card Expiry</span>
+              <span class="detail-val">${Bank.escape(acct.card_expiry||yr)}</span>
+            </div>
+            <div class="detail-row" style="border-bottom:none">
+              <span class="detail-label">Daily Transfer Limit</span>
+              <span class="detail-val">${acct.daily_limit_cents!=null?fmt(acct.daily_limit_cents):'$10,000.00'}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      window.toggleFreeze=async function(accountId,freeze){
+        if(!confirm((freeze?'Freeze':'Unfreeze')+' this card? '+(freeze?'Transfers will be blocked while frozen.':'This will re-enable transfers.'))){return;}
+        try{
+          const res=await Bank.api('/accounts/'+accountId+'/status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:freeze?'frozen':'active'})});
+          flash((freeze?'Card frozen':'Card unfrozen')+' successfully.',freeze?'warn':'success');
+          // Reload to reflect new status
+          setTimeout(()=>location.reload(),1200);
+        }catch(e){flash('Failed to update card status: '+e.message,'warn');}
+      };
+
+    }catch(err){
+      if(err.status===401){location.href='/login';return;}
+      document.getElementById('loading').innerHTML='<p style="color:#c62828">Unable to load: '+err.message+'</p>';
+    }
+  }
+
+  window.copyText=copyText;
+  run();
+})();
+</script>
+</body></html>

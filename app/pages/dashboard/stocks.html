@@ -1,0 +1,368 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Investments | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,select{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff}
+aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:1280px;width:100%}
+
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:21px;font-weight:600}
+h2{font-size:18px;font-weight:600}
+.mute{color:var(--mute);font-size:12px}
+.tools{display:flex;gap:10px;align-items:center}
+.round{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.av{width:34px;height:34px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.box{background:#fff;border-radius:12px;padding:16px}
+/* Stock grid */
+.stocks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:32px}
+.stock-card{background:#fff;border-radius:12px;padding:18px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s}
+.stock-card:hover{box-shadow:0 4px 16px #0002}
+.stock-symbol{font-family:monospace;font-size:22px;font-weight:700;color:var(--ink)}
+.stock-name{font-size:13px;color:var(--mute);margin-top:-6px}
+.stock-sector{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;background:var(--tint);color:var(--brand);display:inline-block}
+.stock-price{font-size:17px;font-weight:600}
+.stock-change{font-size:13px;font-weight:600}
+.up{color:#1b7a3e}
+.down{color:#c62828}
+.stock-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mute)}
+.stock-meta span{background:var(--bg);border-radius:4px;padding:2px 7px}
+.invest-btn{margin-top:4px;border:0;border-radius:24px;background:var(--brand);color:#fff;padding:9px 18px;font-weight:700;font-size:13px;width:100%;cursor:pointer;transition:opacity .15s}
+.invest-btn:hover{opacity:.88}
+/* spinner */
+.spinner-wrap{text-align:center;padding:60px 0;color:var(--mute)}
+.spinner{width:32px;height:32px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Modal overlay */
+.overlay{position:fixed;inset:0;background:#0007;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+.modal h2{margin-bottom:4px}
+.modal .mute{margin-bottom:16px}
+.modal label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+.modal input,.modal select{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;color:var(--ink);margin-bottom:14px}
+.modal input:focus,.modal select:focus{outline:2px solid var(--brand);border-color:transparent}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.btn-cancel{flex:1;height:42px;border:1px solid var(--line);border-radius:24px;background:#fff;font-weight:600;cursor:pointer}
+.btn-confirm{flex:2;height:42px;border:0;border-radius:24px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+.btn-confirm:disabled{opacity:.6;cursor:not-allowed}
+.modal-msg{font-size:13px;text-align:center;min-height:18px;margin-top:6px;color:#c62828}
+.modal-msg.ok{color:#1b7a3e}
+/* Trades table */
+.trades-section{margin-top:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px}
+td{padding:11px 6px;border-top:1px solid var(--line)}
+.badge{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;display:inline-block}
+.badge-open{background:var(--tint);color:var(--brand)}
+.badge-credited{background:#d4edda;color:#1b7a3e}
+.badge-cancelled{background:#f8d7da;color:#c62828}
+@media(max-width:760px){
+  .app{display:block}
+  aside{flex-direction:row;overflow-x:auto;padding:10px}
+  h4,.foot{display:none}
+  .logo{margin-bottom:0}
+  aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px}
+  main{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- SIDEBAR -->
+<aside>
+  <div class="logo">
+    <img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain">
+  </div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/stocks" class="on" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Investments</a>
+  <a href="/dashboard/notifications" id="sidebar-notif-link">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Others</h4>
+  <a href="/login" id="admin-link" style="display:none">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Admin</a>
+  <h4>Account</h4>
+  <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="dash-logout-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main>
+  
+  <div id="stocks-loading" class="spinner-wrap"><div class="spinner"></div><p>Loading stocks&hellip;</p></div>
+  <div id="stocks-main" style="display:none">
+    <header>
+      <div>
+        <h1>Stock Market</h1>
+        <p class="mute">Invest in available stocks</p>
+      </div>
+      <div class="tools">
+        <span class="av" id="topbar-av" style="background:var(--brand)">?</span>
+      </div>
+    </header>
+
+    <!-- Stock cards -->
+    <div class="stocks-grid" id="stocks-grid"></div>
+
+    <!-- My Trades -->
+    <div class="box trades-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2>My Investments</h2>
+        <button id="refresh-trades-btn" style="border:1px solid var(--line);border-radius:20px;background:#fff;padding:5px 14px;font-size:12px">Refresh</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Symbol</th><th>Amount Invested</th><th>Est. Profit</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="trades-body"><tr><td colspan="5" style="color:var(--mute);text-align:center;padding:20px">Loading&hellip;</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- Invest Modal -->
+<div class="overlay" id="invest-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h2 id="modal-title">Invest in <span id="modal-symbol"></span></h2>
+    <p class="mute" id="modal-desc"></p>
+    <label for="modal-amount">Amount (USD)</label>
+    <input type="text" id="modal-amount" inputmode="decimal" placeholder="0.00">
+    <label for="modal-account">From account</label>
+    <select id="modal-account"></select>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="modal-cancel-btn">Cancel</button>
+      <button class="btn-confirm" id="modal-confirm-btn">Confirm Investment</button>
+    </div>
+    <p class="modal-msg" id="modal-msg" role="status"></p>
+  </div>
+</div>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  const fmt = c => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
+  const fmtDate = s => new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+
+  let accounts = [];
+  let currentStock = null;
+  let pendingTrade = null;
+
+  // Logout
+  document.getElementById('dash-logout-btn').onclick = async () => {
+    try { await Bank.api('/auth/logout',{method:'POST'}); } catch(e){}
+    location.href = '/login';
+  };
+
+  async function loadPage() {
+    try {
+      const [meRes, acctRes, stocksRes] = await Promise.all([
+        Bank.api('/auth/me'),
+        Bank.api('/accounts'),
+        Bank.api('/stocks'),
+      ]);
+      const user = meRes.user;
+      accounts = acctRes.accounts || [];
+
+      document.getElementById('topbar-av').textContent = user.name.charAt(0).toUpperCase();
+      if (user.role === 'admin') {
+        const al = document.getElementById('admin-link');
+        al.href = '/admin'; al.style.display = 'flex';
+      }
+
+      renderStocks(stocksRes.stocks || []);
+      await loadTrades();
+
+      document.getElementById('stocks-loading').style.display = 'none';
+      document.getElementById('stocks-main').style.display = 'block';
+    } catch(err) {
+      if (err.status === 401) { location.href = '/login'; return; }
+      document.getElementById('stocks-loading').innerHTML = '<p style="color:#c62828">Unable to load: ' + err.message + '</p>';
+    }
+  }
+
+  function renderStocks(stocks) {
+    const grid = document.getElementById('stocks-grid');
+    if (!stocks.length) {
+      grid.innerHTML = '<p style="color:var(--mute);grid-column:1/-1">No stocks available right now.</p>';
+      return;
+    }
+    grid.innerHTML = stocks.map(s => {
+      const changeSign = s.change_pct >= 0 ? '+' : '';
+      const changeClass = s.change_pct >= 0 ? 'up' : 'down';
+      const arrow = s.change_pct >= 0 ? '&#8593;' : '&#8595;';
+      return `<div class="stock-card">
+        <div class="stock-symbol">${Bank.escape(s.symbol)}</div>
+        <div class="stock-name">${Bank.escape(s.name)}</div>
+        <span class="stock-sector">${Bank.escape(s.sector)}</span>
+        <div class="stock-price">${fmt(s.current_price_cents)}</div>
+        <div class="stock-change ${changeClass}">${arrow} ${changeSign}${s.change_pct.toFixed(2)}%</div>
+        <div class="stock-meta">
+          <span>Est. return: ${s.profit_pct}%</span>
+          <span>Duration: ${s.duration_hours}h</span>
+          <span>Min: ${fmt(s.min_amount_cents)}</span>
+          <span>Max: ${fmt(s.max_amount_cents)}</span>
+        </div>
+        <button class="invest-btn" data-id="${Bank.escape(s.id)}" data-symbol="${Bank.escape(s.symbol)}">Invest Now</button>
+      </div>`;
+    }).join('');
+
+    grid.querySelectorAll('.invest-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const stock = stocks.find(s => s.id === btn.dataset.id);
+        if (stock) openInvestModal(stock);
+      });
+    });
+  }
+
+  function openInvestModal(stock) {
+    currentStock = stock;
+    document.getElementById('modal-symbol').textContent = stock.symbol;
+    document.getElementById('modal-desc').textContent =
+      stock.name + ' · Est. ' + stock.profit_pct + '% return · ' + stock.duration_hours + 'h duration';
+    document.getElementById('modal-amount').value = '';
+    document.getElementById('modal-amount').placeholder = fmt(stock.min_amount_cents) + ' – ' + fmt(stock.max_amount_cents);
+    document.getElementById('modal-msg').textContent = '';
+    document.getElementById('modal-msg').className = 'modal-msg';
+    document.getElementById('modal-confirm-btn').disabled = false;
+    document.getElementById('modal-confirm-btn').textContent = 'Confirm Investment';
+
+    // Populate accounts
+    const sel = document.getElementById('modal-account');
+    sel.innerHTML = accounts.map(a => `<option value="${Bank.escape(a.id)}">${Bank.escape(a.number)} — ${fmt(a.balance_cents)}</option>`).join('');
+
+    // Restore idempotency key from sessionStorage if exists
+    const stored = sessionStorage.getItem('fhb-trade-pending:' + stock.id);
+    pendingTrade = stored ? JSON.parse(stored) : null;
+
+    document.getElementById('invest-overlay').hidden = false;
+  }
+
+  document.getElementById('modal-cancel-btn').addEventListener('click', () => {
+    document.getElementById('invest-overlay').hidden = true;
+    currentStock = null;
+  });
+
+  document.getElementById('invest-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('invest-overlay')) {
+      document.getElementById('invest-overlay').hidden = true;
+    }
+  });
+
+  document.getElementById('modal-confirm-btn').addEventListener('click', async () => {
+    if (!currentStock) return;
+    const btn = document.getElementById('modal-confirm-btn');
+    const msgEl = document.getElementById('modal-msg');
+    msgEl.textContent = '';
+    msgEl.className = 'modal-msg';
+
+    const amtStr = document.getElementById('modal-amount').value.trim();
+    let cents;
+    try { cents = Bank.amount(amtStr); } catch(e) { msgEl.textContent = e.message; return; }
+
+    if (cents < currentStock.min_amount_cents) {
+      msgEl.textContent = 'Minimum investment is ' + fmt(currentStock.min_amount_cents) + '.';
+      return;
+    }
+    if (cents > currentStock.max_amount_cents) {
+      msgEl.textContent = 'Maximum investment is ' + fmt(currentStock.max_amount_cents) + '.';
+      return;
+    }
+
+    const accountId = document.getElementById('modal-account').value;
+    if (!accountId) { msgEl.textContent = 'Select an account.'; return; }
+
+    // Create or reuse idempotency key
+    if (!pendingTrade) {
+      pendingTrade = { key: crypto.randomUUID(), stockId: currentStock.id, accountId, amount: amtStr };
+      sessionStorage.setItem('fhb-trade-pending:' + currentStock.id, JSON.stringify(pendingTrade));
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Processing\u2026';
+
+    try {
+      const res = await Bank.api('/stocks/' + currentStock.id + '/trade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accountId, amount: amtStr, idempotencyKey: pendingTrade.key }),
+      });
+      sessionStorage.removeItem('fhb-trade-pending:' + currentStock.id);
+      pendingTrade = null;
+      msgEl.className = 'modal-msg ok';
+      msgEl.textContent = 'Investment placed! Trade ID: ' + res.tradeId;
+      btn.textContent = 'Done';
+      await loadTrades();
+    } catch(err) {
+      msgEl.textContent = err.message || 'Investment failed.';
+      btn.disabled = false;
+      btn.textContent = 'Confirm Investment';
+    }
+  });
+
+  async function loadTrades() {
+    try {
+      const res = await Bank.api('/my/stock-trades');
+      renderTrades(res.trades || []);
+    } catch(err) {
+      document.getElementById('trades-body').innerHTML = '<tr><td colspan="5" style="color:#c62828;text-align:center;padding:14px">Unable to load trades: ' + err.message + '</td></tr>';
+    }
+  }
+
+  function renderTrades(trades) {
+    const tbody = document.getElementById('trades-body');
+    if (!trades.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--mute);text-align:center;padding:20px">No investments yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = trades.map(t => {
+      const badgeClass = t.status === 'open' ? 'badge-open' : t.status === 'credited' ? 'badge-credited' : 'badge-cancelled';
+      const profitStr = t.status === 'credited' ? '+' + fmt(t.profit_cents) : '—';
+      return `<tr>
+        <td><b>${Bank.escape(t.symbol)}</b><br><span class="mute">${Bank.escape(t.name)}</span></td>
+        <td>${fmt(t.amount_cents)}</td>
+        <td>${profitStr}</td>
+        <td><span class="badge ${badgeClass}">${Bank.escape(t.status)}</span></td>
+        <td>${fmtDate(t.created_at)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('refresh-trades-btn').addEventListener('click', loadTrades);
+
+  loadPage();
+})();
+</script>
+</body>
+</html>

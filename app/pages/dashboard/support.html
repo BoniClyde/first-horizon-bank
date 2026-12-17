@@ -1,0 +1,217 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support | First Horizon Bank</title>
+<style>
+:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Lato,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select,textarea{font:inherit;cursor:pointer;color:inherit}
+input,textarea{cursor:text}
+a{color:inherit;text-decoration:none}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.logo img{height:48px;width:auto}
+h4{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:20px 0 6px;text-transform:uppercase}
+aside a,aside button.nav-btn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left;font-size:14px}
+aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
+aside a.on{background:var(--brand);color:#fff} aside a.on svg{stroke:#fff}
+.foot{margin-top:auto}
+main{padding:20px 28px 28px;max-width:860px;width:100%}
+
+header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-size:21px;font-weight:600} h2{font-size:15px;font-weight:700;margin-bottom:14px}
+.mute{color:var(--mute);font-size:12px}
+.box{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px}
+/* Contact cards */
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.contact-card{background:#fff;border-radius:12px;padding:20px;text-align:center;border:1.5px solid var(--line);transition:border-color .15s}
+.contact-card:hover{border-color:var(--brand)}
+.contact-icon{width:48px;height:48px;border-radius:50%;background:var(--tint);display:grid;place-items:center;margin:0 auto 12px;font-size:20px}
+.contact-title{font-weight:700;font-size:13px;margin-bottom:4px}
+.contact-sub{font-size:11px;color:var(--mute);line-height:1.5}
+/* FAQ */
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer;font-weight:600;font-size:13px;gap:12px}
+.faq-q:hover{color:var(--brand)}
+.faq-toggle{font-size:18px;color:var(--mute);flex:none;line-height:1;transition:transform .2s}
+.faq-a{font-size:13px;color:var(--mute);line-height:1.6;padding-bottom:14px;display:none}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-toggle{transform:rotate(45deg);color:var(--brand)}
+/* Form */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;background:#fff;transition:border-color .15s;resize:vertical}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--brand)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn-primary{background:var(--brand);color:#fff;border:none;border-radius:24px;padding:10px 24px;font-size:13px;font-weight:700}
+.btn-primary:hover{background:#1f64ae}
+.alert{padding:11px 15px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:14px;display:none}
+.alert.show{display:flex;align-items:center;gap:8px}
+.alert-success{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+/* Sim notice */
+.sim-note{background:var(--tint);border-radius:10px;padding:16px;font-size:13px;line-height:1.6;margin-bottom:18px;border-left:4px solid var(--brand)}
+.sim-note strong{color:var(--brand)}
+@media(max-width:760px){.app{display:block} aside{flex-direction:row;overflow-x:auto;padding:10px} h4,aside .foot{display:none} .logo{margin-bottom:0} aside a,aside button.nav-btn{white-space:nowrap;padding:8px 10px} main{padding:14px} .contact-grid{grid-template-columns:1fr} .form-row{grid-template-columns:1fr}}
+</style></head>
+<body><div class="app">
+<aside>
+  <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;object-fit:contain"></div>
+  <h4>Main Menu</h4>
+  <a href="/dashboard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
+  <a href="/dashboard/analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Analytics</a>
+  <a href="/dashboard/transactions"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Transactions</a>
+  <a href="/dashboard/transfer"><svg viewBox="0 0 24 24"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfers</a>
+  <a href="/dashboard/stocks"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Investments</a>
+  <a href="/dashboard/notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Notifications</a>
+  <h4>Account</h4>
+  <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
+  <a href="/dashboard/support" class="on" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
+  <div class="foot">
+    <button class="nav-btn" id="sidebar-logout"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>Sign Out</button>
+  </div>
+</aside>
+
+<main>
+  
+  <header>
+    <div><h1>Support</h1><p class="mute">Help centre and contact options</p></div>
+    <a href="/dashboard" style="font-size:12px;color:var(--brand);font-weight:600">&#8592; Dashboard</a>
+  </header>
+
+  
+
+  <!-- Contact options -->
+  <div class="contact-grid">
+    <div class="contact-card">
+      <div class="contact-icon">&#128222;</div>
+      <div class="contact-title">Phone Support</div>
+      <div class="contact-sub">(800) 555-1234<br>Mon–Fri 8am–6pm EST<br></div>
+    </div>
+    <div class="contact-card">
+      <div class="contact-icon">&#128140;</div>
+      <div class="contact-title">Live Chat</div>
+      <div class="contact-sub">Available 24/7<br>Average wait: &lt; 2 min<br><em>Instructor chat recommended</em></div>
+    </div>
+    <div class="contact-card">
+      <div class="contact-icon">&#128231;</div>
+      <div class="contact-title">Email Support</div>
+      <div class="contact-sub">support@firsthorizonbank.com<br>Response within 24 hours<br></div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="box">
+    <h2>Frequently Asked Questions</h2>
+    <div id="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">How does First Horizon Bank online banking work?<span class="faq-toggle">+</span></div>
+        <div class="faq-a">First Horizon Bank online banking gives you secure 24/7 access to your accounts. You can check balances, send transfers, invest, and manage your profile from any device.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do I transfer money to another student?<span class="faq-toggle">+</span></div>
+        <div class="faq-a">Go to <strong>Transfers</strong> in the sidebar. Enter the recipient's account number (which starts with FHB), enter an amount, add an optional memo, then review and confirm. The transfer uses an idempotency key so it is safe to retry if the page loses connection.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do I get funds added to my account?<span class="faq-toggle">+</span></div>
+        <div class="faq-a">Contact your branch or relationship manager to request a deposit or account credit. Administrators can process fund additions from the Admin panel.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do stock investments work?<span class="faq-toggle">+</span></div>
+        <div class="faq-a">Go to <strong>Investments</strong> in the sidebar. Browse available stocks and click <em>Invest Now</em>. Enter an amount within the allowed range, select your account, and confirm. Your funds are reserved immediately. Our team processes your trade and credits your return upon completion.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What is my User ID?<span class="faq-toggle">+</span></div>
+        <div class="faq-a">Your User ID is the username you chose when enrolling (e.g. <code>alice.demo</code>). You can see it on your Profile page. If you registered before User IDs were introduced, you can still log in with your email address.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">I forgot my password. What do I do?<span class="faq-toggle">+</span></div>
+        <div class="faq-a">Use the Forgot Password link on the sign-in page. If you need further help, contact our support team at (800) 555-1234.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Why was my transfer declined?<span class="faq-toggle">+</span></div>
+        <div class="faq-a">Common reasons include insufficient funds, an invalid or closed recipient account, or exceeding the daily transfer limit of $100,000. Check your balance and verify the recipient account number.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Is my data private?<span class="faq-toggle">+</span></div>
+        <div class="faq-a">Your data is protected with industry-standard 256-bit encryption. Passwords are hashed and never stored in plain text. We comply with federal banking privacy regulations.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact form -->
+  <div class="box">
+    <h2>Send a Message</h2>
+    <div id="form-alert" class="alert alert-success"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="contact-name" placeholder="Jane Smith">
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <select id="contact-subject">
+          <option value="">Select a topic</option>
+          <option>Account Access</option>
+          <option>Transfer Issue</option>
+          <option>Investment Question</option>
+          <option>Balance Discrepancy</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Message</label>
+      <textarea id="contact-msg" rows="4" placeholder="Describe your issue or question&hellip;"></textarea>
+    </div>
+    <button class="btn-primary" id="contact-submit">Send Message</button>
+  </div>
+
+</main>
+</div>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  document.getElementById('sidebar-logout').onclick=async()=>{try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}location.href='/login';};
+
+  /* Auth check */
+  Bank.api('/auth/me').catch(e=>{if(e.status===401) location.href='/login';});
+
+  /* FAQ accordion */
+  document.querySelectorAll('.faq-q').forEach(q=>{
+    q.onclick=function(){
+      const item=this.closest('.faq-item');
+      const wasOpen=item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if(!wasOpen) item.classList.add('open');
+    };
+  });
+
+  /* Contact form */
+  document.getElementById('contact-submit').onclick=function(){
+    const name=document.getElementById('contact-name').value.trim();
+    const subject=document.getElementById('contact-subject').value;
+    const msg=document.getElementById('contact-msg').value.trim();
+    if(!name||!subject||!msg){
+      const el=document.getElementById('form-alert');
+      el.textContent='Please fill in all fields.';
+      el.className='alert alert-success show';
+      el.style.background='#fef2f2';el.style.color='#c62828';el.style.borderColor='#fecaca';
+      return;
+    }
+    const el=document.getElementById('form-alert');
+    el.textContent='&#10003; Message received. Your message has been received. Our support team will respond within 24 hours.';
+    el.innerHTML=el.textContent;
+    el.className='alert alert-success show';
+    el.style.background='';el.style.color='';el.style.borderColor='';
+    document.getElementById('contact-name').value='';
+    document.getElementById('contact-subject').value='';
+    document.getElementById('contact-msg').value='';
+  };
+})();
+</script>
+</body></html>
