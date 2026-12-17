@@ -68,6 +68,8 @@ h1{font-size:21px;font-weight:600} h2{font-size:16px;font-weight:600;margin-bott
   <h4>Account</h4>
   <a href="/dashboard/beneficiaries"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><path d="M19 8v6M22 11h-6"/></svg>Beneficiaries</a>
   <a href="/dashboard/cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>Cards</a>
+  <a href="/dashboard/statement"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5"/></svg>Statements</a>
+  <a href="/dashboard/emails"><svg viewBox="0 0 24 24"><path d="M4 4h16v14H4zM4 4l8 9 8-9"/></svg>Messages</a>
   <a href="/dashboard/profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
   <a href="/dashboard/support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01"/></svg>Support</a>
   <div class="foot">
@@ -112,6 +114,11 @@ h1{font-size:21px;font-weight:600} h2{font-size:16px;font-weight:600;margin-bott
             <label for="t-to">Recipient Account Number</label>
             <input type="text" id="t-to" placeholder="FHB0000000" autocomplete="off">
             <div class="recipient-hint" id="t-recipient-name"></div>
+            <!-- Saved beneficiaries quick-select -->
+            <div id="t-beneficiaries" style="display:none;margin-top:8px">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:6px">Saved Recipients</div>
+              <div id="t-bene-list" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+            </div>
           </div>
           <div id="t-beneficiaries" style="display:none;margin-bottom:12px">
             <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:6px">Saved Recipients</div>
@@ -163,6 +170,26 @@ h1{font-size:21px;font-weight:600} h2{font-size:16px;font-weight:600;margin-bott
     try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}
     location.href='/login';
   };
+
+  // Pre-fill ?to= query param
+  const toParam=new URLSearchParams(location.search).get('to');
+  if(toParam) document.getElementById('t-to').value=toParam.toUpperCase();
+
+  // Load saved beneficiaries
+  Bank.api('/beneficiaries').then(data=>{
+    const benes=data.beneficiaries||[];
+    if(!benes.length) return;
+    const COLORS=['#7c6ee6','#2f9e8f','#d9892b','#d9534f','#3b82c4','#8a9a3b'];
+    document.getElementById('t-beneficiaries').style.display='block';
+    document.getElementById('t-bene-list').innerHTML=benes.slice(0,6).map((b,i)=>
+      '<button type="button" title="'+Bank.escape(b.name)+' — '+Bank.escape(b.account_number)+'" '
+      +'style="width:38px;height:38px;border-radius:50%;background:'+COLORS[i%COLORS.length]+';color:#fff;border:none;font-weight:700;cursor:pointer;font-size:13px" '
+      +'data-acct="'+Bank.escape(b.account_number)+'">'+Bank.escape(b.name.charAt(0).toUpperCase())+'</button>'
+    ).join('');
+    document.getElementById('t-bene-list').querySelectorAll('button[data-acct]').forEach(btn=>{
+      btn.onclick=()=>{ document.getElementById('t-to').value=btn.dataset.acct; document.getElementById('t-to').focus(); };
+    });
+  }).catch(()=>{});
 
   /* Step dot sync — observe style changes on steps */
   function syncSteps(){
