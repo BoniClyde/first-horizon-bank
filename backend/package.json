@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8788 --var APP_ORIGIN:http://localhost:8787",
+    "dev": "wrangler dev --port 8788 --var APP_ORIGIN:http://localhost:5173",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "wrangler deploy --dry-run --outdir .test-build && node --test test/integration.mjs",

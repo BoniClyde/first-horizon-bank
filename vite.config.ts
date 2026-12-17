@@ -11,12 +11,23 @@ const pagesDir = join(appDir, "pages");
 // Map of URL path -> file path (resolved at config time, not request time)
 const pageFiles: Record<string, string> = {
   "/": join(appDir, "index-static.html"),
+  "/admin": join(pagesDir, "admin.html"),
   "/login": join(pagesDir, "login.html"),
   "/register": join(pagesDir, "register.html"),
   "/dashboard": join(pagesDir, "dashboard/index.html"),
   "/dashboard/transfer": join(pagesDir, "dashboard/transfer.html"),
   "/dashboard/transactions": join(pagesDir, "dashboard/transactions.html"),
   "/dashboard/notifications": join(pagesDir, "dashboard/notifications.html"),
+  "/dashboard/analytics": join(pagesDir, "dashboard/analytics.html"),
+  "/dashboard/cards": join(pagesDir, "dashboard/cards.html"),
+  "/dashboard/profile": join(pagesDir, "dashboard/profile.html"),
+  "/dashboard/support": join(pagesDir, "dashboard/support.html"),
+  "/dashboard/stocks": join(pagesDir, "dashboard/stocks.html"),
+  "/dashboard/beneficiaries": join(pagesDir, "dashboard/beneficiaries.html"),
+  "/dashboard/scheduled": join(pagesDir, "dashboard/scheduled.html"),
+  "/dashboard/fx": join(pagesDir, "dashboard/fx.html"),
+  "/dashboard/emails": join(pagesDir, "dashboard/emails.html"),
+  "/dashboard/statement": join(pagesDir, "dashboard/statement.html"),
   "/personal/checking": join(pagesDir, "personal/checking.html"),
   "/personal/savings": join(pagesDir, "personal/savings.html"),
   "/personal/debit-cards": join(pagesDir, "personal/debit-cards.html"),
@@ -85,6 +96,15 @@ export default defineConfig({
       },
     },
   ],
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:8788",
+        changeOrigin: true,
+        // forward cookies as-is so session auth works
+      },
+    },
+  },
   resolve: {
     alias: { "~": join(root, "app") },
   },

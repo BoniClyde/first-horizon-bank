@@ -15,6 +15,9 @@ database_name = "school-bank-demo"
 database_id = "d55af19e-43fe-457f-9d46-6cdf2ef39336"
 migrations_dir = "migrations"
 
+[dev]
+port = 8788
+local_protocol = "http"
 
 [triggers]
 crons = ["0 * * * *"]
