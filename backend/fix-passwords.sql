@@ -1,1 +1,0 @@
-UPDATE users SET password_hash='scrypt-v1$a2d7e19c7f55274d03d884e8a8d0ee9e$561a64fb4b19f849a31e8dcc148a0309ca2243746146ac0c0ef00f1bbbcf56f12e607958b0a56539628a4f5e54549f11d9bcf444421f51fe6695197023cac127' WHERE user_id='admin.fhb';
