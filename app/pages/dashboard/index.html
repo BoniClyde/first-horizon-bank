@@ -316,6 +316,15 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
   bell.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;bell.setAttribute('aria-expanded',!pop.hidden)};
   document.onclick=e=>{if(!pop.contains(e.target)){pop.hidden=true;bell.setAttribute('aria-expanded',false)}};
 
+  /* ---- Mobile menu ---- */
+  const menuBtn=document.getElementById('mobile-menu-btn');
+  const shade=document.getElementById('nav-shade');
+  function openNav(){document.body.classList.add('nav-open');menuBtn.setAttribute('aria-expanded','true');}
+  function closeNav(){document.body.classList.remove('nav-open');menuBtn.setAttribute('aria-expanded','false');}
+  menuBtn.addEventListener('click',()=>document.body.classList.contains('nav-open')?closeNav():openNav());
+  shade.addEventListener('click',closeNav);
+  document.querySelectorAll('aside a').forEach(a=>a.addEventListener('click',closeNav));
+
   /* ---- Logout ---- */
   document.getElementById('dash-logout-btn').onclick=async()=>{
     try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}
