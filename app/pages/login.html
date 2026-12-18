@@ -1,193 +1,266 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html><html class="no-js" lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 <title>Sign In | First Horizon Bank</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/main.min.css">
+<link rel="stylesheet" href="/nnm7zuk.css">
 <style>
-:root{--brand:#0e4d90;--soft:#a9c3de;--tint:#e8f0f9;--bg:#f4f5f6;--ink:#14181d;--mute:#6b7280;--line:#e3e5e8}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font:14px/1.5 Lato,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-.wrap{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
-.side{background:var(--brand);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
-.side-logo{margin-bottom:0}
-.side-logo img{height:36px;width:auto;display:block}
-.pitch h2{font-size:34px;line-height:1.25;max-width:400px;margin-bottom:14px}
-.pitch p{opacity:.8;max-width:380px;line-height:1.6}
-.pitch .sim-label{margin-top:10px;opacity:.6;font-size:12px;font-style:italic}
-main{display:flex;align-items:center;justify-content:center;padding:32px 20px;background:#fff}
-.box{width:100%;max-width:400px}
-.form-logo{margin-bottom:24px}
-.form-logo img{height:30px;width:auto}
-.sim-banner{background:#fff8e1;border:1px solid #f4d98a;color:#8a4b0b;border-radius:8px;padding:7px 10px;text-align:center;font-size:12px;font-weight:700;margin-bottom:22px}
-h1{font-size:24px;font-weight:700;margin-bottom:4px}
-.sub{color:var(--mute);margin-bottom:20px;font-size:13px}
-label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
-.field{margin-bottom:16px}
-input[type=text],input[type=password],input[type=email]{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font:inherit;color:var(--ink)}
-input:focus{outline:2px solid var(--brand);border-color:transparent}
-/* password wrap */
-.pw-wrap{position:relative}
-.pw-wrap input{padding-right:48px}
-.pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--mute);display:flex;align-items:center;padding:4px}
-.pw-toggle:hover{color:var(--brand)}
-.pw-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-/* caps warning */
-.caps-warn{display:none;margin-top:5px;font-size:12px;color:#8a4b0b;background:#fff8e1;border:1px solid #f4d98a;border-radius:4px;padding:3px 8px}
-.caps-warn.show{display:block}
-/* row */
-.row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px;font-size:13px}
-.row label{font-weight:400;margin-bottom:0;display:flex;align-items:center;gap:8px}
-a{color:var(--brand);font-weight:600;text-decoration:none}
-a:hover{text-decoration:underline}
-/* submit */
-.btn-submit{width:100%;height:46px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s}
-.btn-submit:disabled{opacity:.6;cursor:not-allowed}
-/* message */
-.msg{min-height:18px;margin-top:10px;font-size:13px;text-align:center;color:#c62828}
-.msg.ok{color:#1b7a3e}
-/* footer */
-.foot{text-align:center;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;font-size:13px;color:var(--mute)}
-/* responsive */
-@media(max-width:860px){
-  .wrap{display:block}
-  .side{display:none}
-  main{min-height:100vh;background:var(--bg)}
-  .box{background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 20px #0001}
+html, body { height: 100%; margin: 0; overflow: hidden; }
+
+/* Force modal fully visible */
+#olbModal {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: all !important;
+  position: fixed !important;
+  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+  z-index: 110 !important;
+  overflow-y: auto !important;
 }
+
+/* Hide top bar */
+#olbModal .olb__top { display: none !important; }
+
+/* Override all Bootstrap container/row constraints */
+#olbModal > .container,
+#olbModal > .container > .row { 
+  all: unset !important;
+  display: block !important;
+}
+
+/* Card perfectly centered */
+#olbModal .olb__bottom {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: calc(100% - 2rem) !important;
+  max-width: 34.375rem !important;
+  margin-bottom: 0 !important;
+}
+
+/* Mobile: allow scroll if card is taller than screen */
+@media (max-height: 600px) {
+  #olbModal .olb__bottom {
+    position: absolute !important;
+    top: 2rem !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    margin-bottom: 2rem !important;
+  }
+}
+
+/* Step 2 hidden by default */
+#olb-step2 { display: none; }
+#olb-step2.active { display: block; }
+
+.olb-uid-echo {
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  padding: 0.625rem 1.875rem;
+  margin-bottom: 0.625rem;
+  font-size: 1rem;
+  color: #495057;
+  background: #f8f9fa;
+}
+.olb-uid-echo small {
+  display: block;
+  font-size: 0.75rem;
+  color: #6c757d;
+  margin-bottom: 2px;
+}
+.olb-back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: #0e4d90;
+  text-decoration: none;
+  cursor: pointer;
+}
+.olb-back:hover { text-decoration: underline; }
+#olb-msg { color: #c62828; font-size: 0.8125rem; min-height: 1rem; margin-top: 0.5rem; }
+
+.olb-page-footer {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  border-top: 1px solid #dee2e6;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #6c757d;
+  z-index: 10000;
+}
+.olb-page-footer a { color: #0e4d90; }
+.olb-page-footer .sep { margin: 0 0.4rem; color: #adb5bd; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <!-- Left panel -->
-  <section class="side" aria-hidden="true">
-    <div class="side-logo">
-      <img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:120px;width:auto;object-fit:contain;filter:brightness(0) invert(1)">
-    </div>
-    <div class="pitch">
-      <h2>Secure online banking for everyone.</h2>
-      <p>Check balances, send transfers, invest in stocks and track every transaction.</p>
-      
-    </div>
-    <div></div>
-  </section>
 
-  <!-- Right form -->
-  <main>
-    <div class="box">
-      <div class="form-logo">
-        <img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:100px;width:auto;object-fit:contain">
-      </div>
-      
-      <h1>Welcome back</h1>
-      <p class="sub">Sign in to your First Horizon account</p>
-
-      <form id="login-form" novalidate>
-        <div class="field">
-          <label for="uid">User ID</label>
-          <input type="text" id="uid" name="userId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. FHB-0001" required>
-        </div>
-
-        <div class="field">
-          <label for="pw">Password</label>
-          <div class="pw-wrap">
-            <input type="password" id="pw" name="password" autocomplete="current-password" required>
-            <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false">
-              <!-- eye icon -->
-              <svg id="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg id="eye-closed" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
+<div id="olbModal" class="olbModal header__flyout initialized">
+  <div class="container">
+    <div class="row">
+      <div class="olb__top">
+        <div class="container">
+          <div>
+            <a href="/" class="logo" title="First Horizon Bank">
+              <span class="logotype">
+                <img src="/assets/img/First Horizon Bank Logo.png" alt="First Horizon Bank">
+              </span>
+            </a>
           </div>
-          <div class="caps-warn" id="caps-warn">&#9888; Caps Lock is on</div>
         </div>
-
-        <div class="row">
-          <label><input type="checkbox" id="remember" name="remember"> Remember User ID</label>
-          <a href="#">Forgot password?</a>
-        </div>
-
-        <button type="submit" class="btn-submit" id="login-btn">Sign In</button>
-        <p class="msg" id="msg" role="status"></p>
-      </form>
-
-      <p class="foot">Don&rsquo;t have an account? <a href="/register">Enroll now</a></p>
+      </div>
     </div>
-  </main>
+
+    <div class="olb__bottom">
+      <div class="row h-100 px-0 mx-0 d-flex">
+        <div class="olb">
+          <div class="olb__container" role="region">
+
+            <div class="olb__header">Welcome Back</div>
+            <p>One location for all your First Horizon Bank products. Haven't signed up for digital banking? No worries. <a href="/register">Enroll here</a>.</p>
+
+            <!-- Step 1: User ID -->
+            <div id="olb-step1">
+              <form id="olbLoginForm" class="olb__login form-inline olb-option" autocomplete="off">
+                <div class="form-group special olb mb-0">
+                  <div>
+                    <label for="olb-login-id">User ID</label>
+                    <input type="text" class="form-control" id="olb-login-id" name="username" autocomplete="off" required="">
+                  </div>
+                  <div class="submit">
+                    <input type="submit" class="btn" value="Login">
+                  </div>
+                </div>
+              </form>
+              <div class="olb__links mt-3">
+                <div><a href="#" title="Forgot Password?">Forgot password</a></div>
+              </div>
+            </div>
+
+            <!-- Step 2: Password -->
+            <div id="olb-step2">
+              <a href="#" class="olb-back" id="olb-back">&#8592; Back</a>
+              <div class="olb-uid-echo">
+                <small>User ID</small>
+                <span id="olb-uid-display"></span>
+              </div>
+              <form id="olbPasswordForm" class="olb__login form-inline olb-option" autocomplete="off">
+                <div class="form-group special olb mb-0">
+                  <div>
+                    <label for="olb-pw">Password</label>
+                    <input type="password" class="form-control" id="olb-pw" name="password" autocomplete="current-password" required="">
+                  </div>
+                  <div class="submit">
+                    <input type="submit" class="btn" value="Login">
+                  </div>
+                </div>
+              </form>
+              <div class="olb__links mt-3">
+                <div><a href="#" title="Forgot Password?">Forgot password</a></div>
+              </div>
+            </div>
+
+            <p id="olb-msg"></p>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="olb-page-footer">
+  <span>&copy; <span id="yr"></span> First Horizon Bank</span>
+  <span class="sep">&bull;</span>
+  <span>{{PHONE_BRANCH_DISPLAY}}</span>
+  <span class="sep">&bull;</span>
+  <a href="#" target="_blank">Privacy policy</a>
+  <span class="sep">&bull;</span>
+  <span>Member FDIC</span>
+  <span class="sep">&bull;</span>
+  <span>Equal Housing Lender</span>
 </div>
 
 <script>
-(function(){
-  const uidInput = document.getElementById('uid');
-  const pwInput = document.getElementById('pw');
-  const toggle = document.getElementById('pw-toggle');
-  const eyeOpen = document.getElementById('eye-open');
-  const eyeClosed = document.getElementById('eye-closed');
-  const capsWarn = document.getElementById('caps-warn');
-  const rememberBox = document.getElementById('remember');
-  const btn = document.getElementById('login-btn');
-  const msg = document.getElementById('msg');
+(function () {
+  document.getElementById('yr').textContent = new Date().getFullYear();
 
-  // Pre-fill from localStorage
-  const saved = localStorage.getItem('fhb-uid');
-  if (saved) { uidInput.value = saved; rememberBox.checked = true; }
+  var step1       = document.getElementById('olb-step1');
+  var step2       = document.getElementById('olb-step2');
+  var uidInput    = document.getElementById('olb-login-id');
+  var pwInput     = document.getElementById('olb-pw');
+  var uidDisplay  = document.getElementById('olb-uid-display');
+  var msg         = document.getElementById('olb-msg');
 
-  // Show/hide password toggle
-  toggle.addEventListener('click', function() {
-    const show = pwInput.type === 'password';
-    pwInput.type = show ? 'text' : 'password';
-    eyeOpen.style.display = show ? 'none' : '';
-    eyeClosed.style.display = show ? '' : 'none';
-    toggle.setAttribute('aria-pressed', String(show));
-    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  // Pre-fill remembered User ID
+  var saved = localStorage.getItem('fhb-uid');
+  if (saved) uidInput.value = saved;
+
+  // Step 1 submit → show step 2
+  document.getElementById('olbLoginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var uid = uidInput.value.trim();
+    if (!uid) { msg.textContent = 'Please enter your User ID.'; return; }
+    msg.textContent = '';
+    uidDisplay.textContent = uid;
+    step1.style.display = 'none';
+    step2.classList.add('active');
+    setTimeout(function () { pwInput.focus(); }, 50);
   });
 
-  // Caps Lock detection
-  function checkCaps(e) {
-    if (e.getModifierState) {
-      capsWarn.classList.toggle('show', e.getModifierState('CapsLock'));
-    }
-  }
-  pwInput.addEventListener('keydown', checkCaps);
-  pwInput.addEventListener('keyup', checkCaps);
-
-  // Form submit
-  document.getElementById('login-form').addEventListener('submit', async function(e) {
+  // Back
+  document.getElementById('olb-back').addEventListener('click', function (e) {
     e.preventDefault();
+    step2.classList.remove('active');
+    step1.style.display = 'block';
+    pwInput.value = '';
     msg.textContent = '';
-    msg.className = 'msg';
-    const userId = uidInput.value.trim();
-    const password = pwInput.value;
-    if (!userId || !password) { msg.textContent = 'Please enter your User ID and password.'; return; }
+    setTimeout(function () { uidInput.focus(); }, 50);
+  });
+
+  // Step 2 submit → authenticate
+  document.getElementById('olbPasswordForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var userId   = uidInput.value.trim();
+    var password = pwInput.value;
+    if (!password) { msg.textContent = 'Please enter your password.'; return; }
+
+    localStorage.setItem('fhb-uid', userId);
+
+    var btn = this.querySelector('input[type=submit]');
     btn.disabled = true;
-    btn.textContent = 'Signing in\u2026';
-    // Remember User ID
-    if (rememberBox.checked) {
-      localStorage.setItem('fhb-uid', userId);
-    } else {
-      localStorage.removeItem('fhb-uid');
-    }
+    btn.value = 'Signing in\u2026';
+    msg.textContent = '';
+
     try {
-      const res = await fetch('/api/auth/login', {
+      var res  = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ userId, password })
+        body: JSON.stringify({ userId: userId, password: password })
       });
-      const data = await res.json();
+      var data = await res.json();
       if (!res.ok) {
-        msg.textContent = data.error?.message || 'Incorrect User ID or password.';
+        msg.textContent = (data.error && data.error.message) ? data.error.message : 'Incorrect User ID or password.';
         btn.disabled = false;
-        btn.textContent = 'Sign In';
+        btn.value = 'Login';
         return;
       }
       window.location.href = '/dashboard';
     } catch (ex) {
       msg.textContent = 'Network error. Check your connection.';
       btn.disabled = false;
-      btn.textContent = 'Sign In';
+      btn.value = 'Login';
     }
   });
 })();
 </script>
+
 </body>
 </html>

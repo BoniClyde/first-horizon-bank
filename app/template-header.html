@@ -129,4 +129,64 @@
       </li>
           </ul>
       </li>
-                     </ul></div></nav></div></div></div><div class="nav__backgroundImg" id="desktop"><img src="/assets/img/backgrounds/Personal-bg.svg" alt="" class="Personal"> <img src="/assets/img/backgrounds/Business-bg.svg" alt="" class="Business"> <img src="/assets/img/backgrounds/Digital-bg.svg" alt="" class="Digital"> <img src="/assets/img/backgrounds/Connect-bg.svg" alt="" class="Connect"></div><div class="nav__backgroundImg" id="mobile"><svg class="bs-icon top-right"><use href="#custom--pill-1"></use></svg> <svg class="bs-icon left"><use href="#custom--left"></use></svg> <svg class="bs-icon bottom-right"><use href="#custom--pill-2"></use></svg></div><div class="nav__background"></div></div><div id="olbModal" class="olbModal header__flyout"><div class="container"><div class="row"><div class="olb__top"><div class="container"><div><a href="/" class="logo" title="First Horizon Bank, Athens, OH" itemprop="url"><span class="logotype" itemprop="image" itemscope="" itemtype="http://schema.org/ImageObject"><img src="/assets/img/First Horizon Bank Logo.png" alt="First Horizon Bank" itemprop="url"></span></a><div class="header__flyout-close"><button class="btn"><svg class="bs-icon"><use href="#custom--close"></use></svg> <span class="sr-only">Close Menu</span></button></div></div></div></div><div class="olb__bottom"><div class="row h-100 px-0 mx-0 d-flex"><div class="olb"><div class="olb__container" role="region"><div class="olb__header">Welcome Back</div><p>One location for all your First Horizon Bank products. Haven't signed up for digital banking? No worries. <a href="#">Enroll here</a>.</p><form data-login="olbLogin" id="olbLogin" class="olb__login form-inline olb-option" method="post" name="Remote" action="https://my.firsthorizonbank.com/login" autocomplete="off" data-parsley-validate=""><div class="form-group special olb mb-0"><div><label for="olb-login-id">User ID</label> <input type="text" class="form-control" id="olb-login-id" name="username" autocomplete="off" required=""></div><div class="submit"><input type="submit" class="btn" value="Login"></div></div><div class="olb__links mt-3"><div><a href="#" title="Forgot Password?">Forgot password</a></div></div></form></div></div></div><div class="row olb__mobile-apps text-center mt-5 d-flex justify-content-center d-md-none"><p class="mb-2">Download our Mobile Banking App</p><a href="/" class="btn mb-1" role="button"><svg class="bs-icon"><use href="#custom--app-store"></use></svg> <span class="sr-only">Download our mobile banking app on the Apple App Store</span> </a><a href="/" class="btn" role="button"><img src="/assets/img/google-play.svg" alt="Download our mobile banking app on the Google Play Store"></a></div></div></div></div></div><div id="main" 
+                     </ul></div></nav></div></div></div><div class="nav__backgroundImg" id="desktop"><img src="/assets/img/backgrounds/Personal-bg.svg" alt="" class="Personal"> <img src="/assets/img/backgrounds/Business-bg.svg" alt="" class="Business"> <img src="/assets/img/backgrounds/Digital-bg.svg" alt="" class="Digital"> <img src="/assets/img/backgrounds/Connect-bg.svg" alt="" class="Connect"></div><div class="nav__backgroundImg" id="mobile"><svg class="bs-icon top-right"><use href="#custom--pill-1"></use></svg> <svg class="bs-icon left"><use href="#custom--left"></use></svg> <svg class="bs-icon bottom-right"><use href="#custom--pill-2"></use></svg></div><div class="nav__background"></div></div><div id="olbModal" class="olbModal header__flyout"><div class="container"><div class="row"><div class="olb__top"><div class="container"><div><a href="/" class="logo" title="First Horizon Bank, Athens, OH" itemprop="url"><span class="logotype" itemprop="image" itemscope="" itemtype="http://schema.org/ImageObject"><img src="/assets/img/First Horizon Bank Logo.png" alt="First Horizon Bank" itemprop="url"></span></a><div class="header__flyout-close"><button class="btn"><svg class="bs-icon"><use href="#custom--close"></use></svg> <span class="sr-only">Close Menu</span></button></div></div></div></div><div class="olb__bottom"><div class="row h-100 px-0 mx-0 d-flex"><div class="olb"><div class="olb__container" role="region"><div class="olb__header">Welcome Back</div><p>One location for all your First Horizon Bank products. Haven't signed up for digital banking? No worries. <a href="/register">Enroll here</a>.</p>
+<!-- Step 1: User ID -->
+<div id="olb-step1">
+<form id="olbLogin" class="olb__login form-inline olb-option" autocomplete="off">
+<div class="form-group special olb mb-0"><div><label for="olb-login-id">User ID</label> <input type="text" class="form-control" id="olb-login-id" name="username" autocomplete="off" required=""></div><div class="submit"><input type="submit" class="btn" value="Login"></div></div>
+</form>
+<div class="olb__links mt-3"><div><a href="#" title="Forgot Password?">Forgot password</a></div></div>
+</div>
+<!-- Step 2: Password -->
+<div id="olb-step2" style="display:none">
+<form id="olbLoginPw" class="olb__login form-inline olb-option" autocomplete="off">
+<div class="form-group special olb mb-0">
+<div><label for="olb-login-id">User ID</label><div id="olb-uid-echo" style="padding:10px 30px 10px;font-weight:600;color:#231f20"></div></div>
+</div>
+<div class="form-group special olb mb-0"><div><label for="olb-pw">Password</label> <input type="password" class="form-control" id="olb-pw" name="password" autocomplete="current-password" required=""></div><div class="submit"><input type="submit" class="btn" value="Login"></div></div>
+</form>
+<div class="olb__links mt-3" style="display:flex;justify-content:space-between"><div><a href="#" id="olb-back" title="Back">&#8592; Back</a></div><div><a href="#" title="Forgot Password?">Forgot password</a></div></div>
+</div>
+<p id="olb-msg" style="color:#c62828;font-size:13px;margin-top:8px;min-height:16px"></p>
+<script>
+(function(){
+  var step1=document.getElementById('olb-step1');
+  var step2=document.getElementById('olb-step2');
+  var uidInput=document.getElementById('olb-login-id');
+  var pwInput=document.getElementById('olb-pw');
+  var uidEcho=document.getElementById('olb-uid-echo');
+  var msg=document.getElementById('olb-msg');
+  document.getElementById('olbLogin').addEventListener('submit',function(e){
+    e.preventDefault();
+    var uid=uidInput.value.trim();
+    if(!uid){msg.textContent='Please enter your User ID.';return;}
+    msg.textContent='';
+    uidEcho.textContent=uid;
+    step1.style.display='none';
+    step2.style.display='block';
+    setTimeout(function(){pwInput.focus();},50);
+  });
+  document.getElementById('olb-back').addEventListener('click',function(e){
+    e.preventDefault();
+    step2.style.display='none';
+    step1.style.display='block';
+    pwInput.value='';
+    msg.textContent='';
+  });
+  document.getElementById('olbLoginPw').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var userId=uidInput.value.trim();
+    var password=pwInput.value;
+    if(!password){msg.textContent='Please enter your password.';return;}
+    var btn=this.querySelector('input[type=submit]');
+    btn.disabled=true;btn.value='Signing in\u2026';
+    msg.textContent='';
+    try{
+      var res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({userId:userId,password:password})});
+      var data=await res.json();
+      if(!res.ok){msg.textContent=data.error&&data.error.message?data.error.message:'Incorrect User ID or password.';btn.disabled=false;btn.value='Login';return;}
+      window.location.href='/dashboard';
+    }catch(ex){msg.textContent='Network error. Check your connection.';btn.disabled=false;btn.value='Login';}
+  });
+})();
+</script></div></div></div><div class="row olb__mobile-apps text-center mt-5 d-flex justify-content-center d-md-none"><p class="mb-2">Download our Mobile Banking App</p><a href="/" class="btn mb-1" role="button"><svg class="bs-icon"><use href="#custom--app-store"></use></svg> <span class="sr-only">Download our mobile banking app on the Apple App Store</span> </a><a href="/" class="btn" role="button"><img src="/assets/img/google-play.svg" alt="Download our mobile banking app on the Google Play Store"></a></div></div></div></div></div><div id="main" 
