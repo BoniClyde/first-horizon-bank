@@ -8,7 +8,13 @@
 <link rel="stylesheet" href="/nnm7zuk.css">
 <style>
 html,body{height:100%;margin:0;overflow:hidden}
-body{background-image:url(/assets/img/backgrounds/olb-bg.svg);background-color:#1565c0;background-size:cover;background-position:center}
+/* Background — main.min.css sets it on .olbModal but also sets background-color:#fff which shows through */
+#olbModal{
+  background-image:url(/assets/img/backgrounds/olb-bg.svg)!important;
+  background-color:#1a56c4!important;
+  background-size:cover!important;
+  background-position:center!important;
+}
 /* Force modal open and centered */
 #olbModal{
   display:block!important;opacity:1!important;visibility:visible!important;
