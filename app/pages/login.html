@@ -8,119 +8,42 @@
 <link rel="stylesheet" href="/nnm7zuk.css">
 <style>
 html,body{height:100%;margin:0;overflow:hidden}
-
-/* Force modal open */
+body{background-image:url(/assets/img/backgrounds/olb-bg.svg);background-color:#1565c0;background-size:cover;background-position:center}
+/* Force modal open and centered */
 #olbModal{
   display:block!important;opacity:1!important;visibility:visible!important;
   pointer-events:all!important;position:fixed!important;
   top:0!important;left:0!important;right:0!important;bottom:0!important;
   z-index:110!important;overflow-y:auto!important;
 }
-
-/* Hide the top logo bar — not needed on standalone page */
+/* Hide the top bar (logo+close) — not needed on standalone page */
 #olbModal .olb__top{display:none!important}
-
-/* Strip bootstrap container/row so we can flex-center freely */
-#olbModal>.container{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  min-height:100vh!important;width:100%!important;max-width:100%!important;
-  padding:1rem 1rem 4rem!important;box-sizing:border-box!important;
-}
-#olbModal>.container>.row{
-  display:contents!important;
-}
-
-/* Card */
+/* Keep the card centered exactly as main.min.css intends */
 #olbModal .olb__bottom{
-  position:static!important;transform:none!important;
-  left:auto!important;top:auto!important;
-  width:100%!important;max-width:21rem!important;
-  flex:0 0 auto!important;
+  position:fixed!important;
+  top:50%!important;left:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:calc(100% - 2rem)!important;
+  max-width:34.375rem!important;
 }
-
-/* ── Logo centered above card ── */
-.olb-logo{text-align:center;margin-bottom:1.25rem}
-.olb-logo img{height:72px;width:auto;object-fit:contain}
-
-/* ── FDIC row ── */
-.olb-fdic{display:flex;align-items:center;gap:.625rem;margin-bottom:1.25rem;font-size:.6875rem;color:#333;line-height:1.3}
-.olb-fdic-badge{flex:none;border:1.5px solid #333;border-radius:2px;padding:1px 4px;font-size:.625rem;font-weight:800;letter-spacing:.04em}
-
-/* ── Floating label field ── */
-.olb-field{position:relative;margin-bottom:.5rem}
-.olb-field input{
-  width:100%;height:3rem;border:1px solid #adb5bd;border-radius:.25rem;
-  padding:.75rem .75rem .25rem;font-size:1rem;color:#212529;
-  background:#fff;box-sizing:border-box;outline:none;
-  transition:border-color .15s;
+@media(max-height:600px){
+  #olbModal .olb__bottom{
+    position:absolute!important;
+    top:1rem!important;left:50%!important;
+    transform:translateX(-50%)!important;
+    margin-bottom:1rem!important;
+  }
 }
-.olb-field input:focus{border-color:#0e4d90;box-shadow:0 0 0 2px rgba(14,77,144,.15)}
-.olb-field label{
-  position:absolute;left:.75rem;top:50%;transform:translateY(-50%);
-  font-size:1rem;color:#6c757d;pointer-events:none;
-  transition:all .15s ease;background:#fff;padding:0 .25rem;
-}
-.olb-field input:focus~label,
-.olb-field input.has-value~label{
-  top:0;transform:translateY(-50%);font-size:.6875rem;color:#0e4d90;
-}
-
-/* ── Forgot row ── */
-.olb-forgot{text-align:right;margin:.5rem 0 1.25rem}
-.olb-forgot a{font-size:.875rem;color:#0e4d90;text-decoration:none}
-.olb-forgot a:hover{text-decoration:underline}
-
-/* ── Bottom action row ── */
-.olb-action{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.olb-action a{font-size:.875rem;color:#0e4d90;text-decoration:none;flex-shrink:0}
-.olb-action a:hover{text-decoration:underline}
-.olb-btn{
-  height:2.5rem;padding:0 1.5rem;border:none;border-radius:.25rem;
-  background:#0e4d90;color:#fff;font-size:.9375rem;font-weight:600;
-  cursor:pointer;white-space:nowrap;flex-shrink:0;
-  transition:background .15s;
-}
-.olb-btn:hover{background:#1a5fa8}
-.olb-btn:disabled{opacity:.6;cursor:not-allowed}
-
-/* ── uid echo (step 2) ── */
-.olb-uid-echo{
-  border:1px solid #adb5bd;border-radius:.25rem;
-  padding:.5rem .75rem;margin-bottom:.75rem;
-  font-size:.875rem;color:#495057;background:#f8f9fa;
-}
-.olb-uid-echo small{display:block;font-size:.6875rem;color:#6c757d;margin-bottom:2px}
-
-/* ── back link ── */
-.olb-back{display:inline-block;margin-bottom:.75rem;font-size:.875rem;color:#0e4d90;text-decoration:none;cursor:pointer}
-.olb-back:hover{text-decoration:underline}
-
-/* ── error ── */
-#olb-msg{color:#c62828;font-size:.8125rem;min-height:1rem;margin-top:.5rem;text-align:center}
-
-/* ── steps ── */
-#olb-step2{display:none}
-#olb-step2.active{display:block}
-
-/* ── page footer ── */
-.olb-page-footer{
+/* Footer bar */
+.olb-footer{
   position:fixed;bottom:0;left:0;right:0;
   background:#fff;border-top:1px solid #dee2e6;
   padding:.5rem 1rem;text-align:center;
   font-size:.75rem;color:#6c757d;z-index:10000;
 }
-.olb-page-footer a{color:#0e4d90;text-decoration:none}
-.olb-page-footer a:hover{text-decoration:underline}
-.olb-page-footer .sep{margin:0 .4rem;color:#adb5bd}
-
-/* ── Mobile ── */
-@media(max-width:36rem){
-  #olbModal>.container{padding:.75rem .75rem 4rem!important}
-  #olbModal .olb__bottom{max-width:100%!important}
-  .olb-action{flex-wrap:wrap}
-  .olb-btn{width:100%;margin-top:.5rem}
-  .olb-action a{order:-1}
-}
+.olb-footer a{color:#0e4d90;text-decoration:none}
+.olb-footer a:hover{text-decoration:underline}
+.olb-footer .sep{margin:0 .4rem;color:#adb5bd}
 </style>
 </head>
 <body>
@@ -130,61 +53,42 @@ html,body{height:100%;margin:0;overflow:hidden}
     <div class="row">
       <div class="olb__top"></div>
       <div class="olb__bottom">
-        <div class="olb">
-          <div class="olb__container" role="region">
+        <div class="row h-100 px-0 mx-0 d-flex">
+          <div class="olb">
+            <div class="olb__container" role="region">
 
-            <!-- Logo -->
-            <div class="olb-logo">
-              <img src="/assets/img/First Horizon Bank Logo.png" alt="First Horizon Bank">
+              <div class="olb__header">Welcome Back</div>
+              <p>One location for all your First Horizon Bank products. Haven't signed up for digital banking? No worries. <a href="/register">Enroll here</a>.</p>
+
+              <!-- Step 1: User ID -->
+              <div id="olb-step1">
+                <form id="olbLoginForm" class="olb__login form-inline olb-option" autocomplete="off">
+                  <div class="form-group special olb mb-0">
+                    <div><label for="olb-login-id">User ID</label> <input type="text" class="form-control" id="olb-login-id" name="username" autocomplete="off" required=""></div>
+                    <div class="submit"><input type="submit" class="btn" value="Login"></div>
+                  </div>
+                </form>
+                <div class="olb__links mt-3"><div><a href="#" title="Forgot Password?">Forgot password</a></div></div>
+              </div>
+
+              <!-- Step 2: Password -->
+              <div id="olb-step2" style="display:none">
+                <div id="olb-uid-echo" style="font-size:14px;font-weight:600;color:#231f20;margin-bottom:12px;padding:0 2px"></div>
+                <form id="olbPasswordForm" class="olb__login form-inline olb-option" autocomplete="off">
+                  <div class="form-group special olb mb-0">
+                    <div><label for="olb-pw">Password</label> <input type="password" class="form-control" id="olb-pw" name="password" autocomplete="current-password" required=""></div>
+                    <div class="submit"><input type="submit" class="btn" value="Login"></div>
+                  </div>
+                </form>
+                <div class="olb__links mt-3" style="display:flex;justify-content:space-between">
+                  <div><a href="#" id="olb-back">&#8592; Back</a></div>
+                  <div><a href="#" title="Forgot Password?">Forgot password</a></div>
+                </div>
+              </div>
+
+              <p id="olb-msg" style="color:#c62828;font-size:13px;margin-top:8px;min-height:16px"></p>
+
             </div>
-
-            <!-- FDIC -->
-            <div class="olb-fdic">
-              <span class="olb-fdic-badge">FDIC</span>
-              <span>FDIC-Insured &ndash; Backed by the full faith and credit of the U.S. Government</span>
-            </div>
-
-            <!-- Step 1: Username -->
-            <div id="olb-step1">
-              <div class="olb-field">
-                <input type="text" id="olb-uid" autocomplete="username" autocapitalize="none" spellcheck="false">
-                <label for="olb-uid">Username</label>
-              </div>
-
-              <div class="olb-forgot"><a href="#">Forgot?</a></div>
-
-              <div class="olb-action">
-                <a href="/register">First time user? Enroll now.</a>
-                <button type="button" class="olb-btn" id="olb-btn-continue">Continue</button>
-              </div>
-              <p id="olb-msg1" class="olb-msg"></p>
-            </div>
-
-            <!-- Step 2: Password -->
-            <div id="olb-step2">
-              <a href="#" class="olb-back" id="olb-back">&#8592; Back</a>
-
-              <div class="olb-uid-echo">
-                <small>Username</small>
-                <span id="olb-uid-display"></span>
-              </div>
-
-              <div class="olb-field">
-                <input type="password" id="olb-pw" autocomplete="current-password">
-                <label for="olb-pw">Password</label>
-              </div>
-
-              <div class="olb-forgot"><a href="#">Forgot?</a></div>
-
-              <div class="olb-action">
-                <label style="font-size:.875rem;display:flex;align-items:center;gap:.4rem;cursor:pointer;color:#6c757d">
-                  <input type="checkbox" id="olb-remember"> Remember me
-                </label>
-                <button type="button" class="olb-btn" id="olb-btn-signin">Continue</button>
-              </div>
-              <p id="olb-msg2" class="olb-msg"></p>
-            </div>
-
           </div>
         </div>
       </div>
@@ -192,7 +96,7 @@ html,body{height:100%;margin:0;overflow:hidden}
   </div>
 </div>
 
-<div class="olb-page-footer">
+<div class="olb-footer">
   <span>&copy; <span id="yr"></span> First Horizon Bank</span>
   <span class="sep">&bull;</span>
   <span>{{PHONE_BRANCH_DISPLAY}}</span>
@@ -208,79 +112,84 @@ html,body{height:100%;margin:0;overflow:hidden}
 (function(){
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  var uidInput  = document.getElementById('olb-uid');
-  var pwInput   = document.getElementById('olb-pw');
-  var uidDisplay= document.getElementById('olb-uid-display');
-  var step1     = document.getElementById('olb-step1');
-  var step2     = document.getElementById('olb-step2');
-  var msg1      = document.getElementById('olb-msg1');
-  var msg2      = document.getElementById('olb-msg2');
-  var remember  = document.getElementById('olb-remember');
+  var step1    = document.getElementById('olb-step1');
+  var step2    = document.getElementById('olb-step2');
+  var uidInput = document.getElementById('olb-login-id');
+  var pwInput  = document.getElementById('olb-pw');
+  var uidEcho  = document.getElementById('olb-uid-echo');
+  var msg      = document.getElementById('olb-msg');
 
-  // Floating label: add has-value class when input has content
-  function syncLabel(input){
-    input.classList.toggle('has-value', input.value.length > 0);
+  // Floating label behaviour (replicates script.min.js)
+  function floatLabel(input) {
+    var label = input.previousElementSibling;
+    if (!label || label.tagName !== 'LABEL') return;
+    if (input.value.length > 0 || document.activeElement === input) {
+      label.classList.add('focusedInput');
+    } else {
+      label.classList.remove('focusedInput');
+    }
   }
-  uidInput.addEventListener('input', function(){ syncLabel(this); });
-  pwInput.addEventListener('input',  function(){ syncLabel(this); });
+  [uidInput, pwInput].forEach(function(inp) {
+    inp.addEventListener('focus',  function(){ floatLabel(this); });
+    inp.addEventListener('blur',   function(){ floatLabel(this); });
+    inp.addEventListener('input',  function(){ floatLabel(this); });
+  });
 
-  // Pre-fill saved username
+  // Pre-fill saved User ID
   var saved = localStorage.getItem('fhb-uid');
-  if(saved){ uidInput.value = saved; syncLabel(uidInput); remember.checked = true; }
+  if (saved) { uidInput.value = saved; floatLabel(uidInput); }
 
   // Step 1 → Step 2
-  function goStep2(){
+  document.getElementById('olbLoginForm').addEventListener('submit', function(e){
+    e.preventDefault();
     var uid = uidInput.value.trim();
-    if(!uid){ msg1.textContent = 'Please enter your username.'; return; }
-    msg1.textContent = '';
-    uidDisplay.textContent = uid;
+    if (!uid) { msg.textContent = 'Please enter your User ID.'; return; }
+    msg.textContent = '';
+    uidEcho.textContent = uid;
     step1.style.display = 'none';
-    step2.classList.add('active');
+    step2.style.display = 'block';
     setTimeout(function(){ pwInput.focus(); }, 50);
-  }
-  document.getElementById('olb-btn-continue').addEventListener('click', goStep2);
-  uidInput.addEventListener('keydown', function(e){ if(e.key==='Enter') goStep2(); });
+  });
 
   // Back
   document.getElementById('olb-back').addEventListener('click', function(e){
     e.preventDefault();
-    step2.classList.remove('active');
+    step2.style.display = 'none';
     step1.style.display = 'block';
-    pwInput.value = ''; syncLabel(pwInput);
-    msg2.textContent = '';
+    pwInput.value = '';
+    msg.textContent = '';
     setTimeout(function(){ uidInput.focus(); }, 50);
   });
 
-  // Sign in
-  async function doLogin(){
-    msg2.textContent = '';
+  // Step 2 → Authenticate
+  document.getElementById('olbPasswordForm').addEventListener('submit', async function(e){
+    e.preventDefault();
     var userId   = uidInput.value.trim();
     var password = pwInput.value;
-    if(!password){ msg2.textContent = 'Please enter your password.'; return; }
-    if(remember.checked) localStorage.setItem('fhb-uid', userId);
-    else localStorage.removeItem('fhb-uid');
-    var btn = document.getElementById('olb-btn-signin');
-    btn.disabled = true; btn.textContent = 'Signing in\u2026';
-    try{
-      var res  = await fetch('/api/auth/login',{
-        method:'POST', credentials:'same-origin',
-        headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({userId:userId, password:password})
+    if (!password) { msg.textContent = 'Please enter your password.'; return; }
+    localStorage.setItem('fhb-uid', userId);
+    var btn = this.querySelector('input[type=submit]');
+    btn.disabled = true; btn.value = 'Signing in\u2026';
+    msg.textContent = '';
+    try {
+      var res  = await fetch('/api/auth/login', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: userId, password: password })
       });
       var data = await res.json();
-      if(!res.ok){
-        msg2.textContent = (data.error&&data.error.message) ? data.error.message : 'Incorrect username or password.';
-        btn.disabled = false; btn.textContent = 'Continue'; return;
+      if (!res.ok) {
+        msg.textContent = (data.error && data.error.message) ? data.error.message : 'Incorrect User ID or password.';
+        btn.disabled = false; btn.value = 'Login'; return;
       }
       window.location.href = '/dashboard';
-    } catch(ex){
-      msg2.textContent = 'Network error. Check your connection.';
-      btn.disabled = false; btn.textContent = 'Continue';
+    } catch(ex) {
+      msg.textContent = 'Network error. Check your connection.';
+      btn.disabled = false; btn.value = 'Login';
     }
-  }
-  document.getElementById('olb-btn-signin').addEventListener('click', doLogin);
-  pwInput.addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+  });
 })();
 </script>
+
 </body>
 </html>

@@ -6,23 +6,18 @@
 <title>Enroll | First Horizon Bank</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html,body{height:100%;min-height:100%}
 body{
   font:14px/1.5 "Source Sans Pro","Segoe UI",system-ui,sans-serif;
   color:#14181d;
-  background:#1565c0;
-  min-height:100%;
+  background-image:url(/assets/img/backgrounds/olb-bg.svg);
+  background-color:#1565c0;
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
 }
 
-/* ── background blobs ───────────────────────────────── */
-.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.blob{position:absolute}
-.blob-tl{top:0;left:0;width:340px;height:300px;background:#1976d2;border-radius:0 0 60% 0;opacity:.6}
-.blob-tr{top:-80px;right:-80px;width:260px;height:260px;border-radius:50%;background:#1976d2;opacity:.7}
-.blob-ml{top:40%;left:-60px;width:160px;height:200px;background:#1976d2;border-radius:50%;opacity:.4}
-.blob-bl{bottom:-60px;left:-60px;width:220px;height:220px;border-radius:50%;background:#1976d2;opacity:.5}
-.blob-br{bottom:-40px;right:60px;width:180px;height:220px;background:#43a047;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;opacity:.85}
-.blob-bc{bottom:-80px;left:35%;width:200px;height:200px;border-radius:50%;background:#26a69a;opacity:.35}
+
 
 /* ── layout ─────────────────────────────────────────── */
 .page{
@@ -129,14 +124,7 @@ a:hover{text-decoration:underline}
 </head>
 <body>
 
-<div class="bg">
-  <div class="blob blob-tl"></div>
-  <div class="blob blob-tr"></div>
-  <div class="blob blob-ml"></div>
-  <div class="blob blob-bl"></div>
-  <div class="blob blob-br"></div>
-  <div class="blob blob-bc"></div>
-</div>
+
 
 <div class="page">
   <div class="card">
