@@ -7,7 +7,7 @@ workers_dev = false
 preview_urls = false
 
 [vars]
-APP_ORIGIN = "https://first-horizon-bank.osullivanfergus4.workers.dev"
+APP_ORIGIN = "https://fhb-campus.osullivanfergus4.workers.dev"
 
 [[d1_databases]]
 binding = "DB"

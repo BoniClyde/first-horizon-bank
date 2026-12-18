@@ -1,4 +1,4 @@
-﻿name = "first-horizon-bank"
+﻿name = "fhb-campus"
 main = "worker/index.js"
 account_id = "3b531c95c139311cfdecba202dbd8d7e"
 compatibility_date = "2026-12-15"
