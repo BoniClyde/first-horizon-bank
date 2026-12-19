@@ -705,9 +705,13 @@ async function route(request: Request, env: Env) {
     const acct = await env.DB.prepare("SELECT id,balance_cents FROM accounts WHERE id=? AND user_id=? AND status='active'").bind(accountId, user.id).first<{ id: string; balance_cents: number }>();
     if (!acct) fail(422, 'ACCOUNT_UNAVAILABLE', 'Account unavailable.');
 
-    // Idempotency check
-    const existing = await env.DB.prepare('SELECT id,status FROM stock_trades WHERE user_id=? AND idempotency_key=?').bind(user.id, idempotencyKey).first<{ id: string; status: string }>();
-    if (existing) return json({ tradeId: existing.id, status: existing.status, replayed: true });
+    // A retry must refer to the same investment, including after a lost response.
+    const existing = await env.DB.prepare('SELECT id,status,stock_id,account_id,amount_cents FROM stock_trades WHERE user_id=? AND idempotency_key=?').bind(user.id, idempotencyKey).first<{ id: string; status: string; stock_id: string; account_id: string; amount_cents: number }>();
+    if (existing) {
+      if (existing.stock_id !== stockId || existing.account_id !== accountId || existing.amount_cents !== cents)
+        fail(409, 'IDEMPOTENCY_CONFLICT', 'This request was already used for a different investment.');
+      return json({ tradeId: existing.id, status: existing.status, replayed: true });
+    }
 
     await rate(env, 'stock-trade:' + user.id, 10, 60);
 
@@ -718,17 +722,22 @@ async function route(request: Request, env: Env) {
 
     try {
       await env.DB.batch([
-        env.DB.prepare('INSERT INTO transfers(id,actor_id,sender_id,recipient_id,amount_cents,currency,memo,kind,idempotency_key,fingerprint) VALUES(?,?,?,?,?,?,?,?,?,?)')
-          .bind(transferId, user.id, accountId, 'system-funding', cents, 'USD', 'Stock trade: ' + stock.symbol, 'transfer', transferKey, fingerprint),
+        // The transfer trigger validates this trade before allowing internal settlement.
         env.DB.prepare('INSERT INTO stock_trades(id,user_id,stock_id,account_id,amount_cents,idempotency_key) VALUES(?,?,?,?,?,?)')
           .bind(tradeId, user.id, stockId, accountId, cents, idempotencyKey),
+        env.DB.prepare('INSERT INTO transfers(id,actor_id,sender_id,recipient_id,amount_cents,currency,memo,kind,idempotency_key,fingerprint) VALUES(?,?,?,?,?,?,?,?,?,?)')
+          .bind(transferId, user.id, accountId, 'system-funding', cents, 'USD', 'Stock trade: ' + stock.symbol, 'transfer', transferKey, fingerprint),
       ]);
     } catch (error) {
       const msg = String(error);
       if (msg.includes('INSUFFICIENT_FUNDS')) fail(422, 'INSUFFICIENT_FUNDS', 'Insufficient funds.');
       if (msg.includes('UNIQUE') && msg.includes('stock_trades')) {
-        const dup = await env.DB.prepare('SELECT id,status FROM stock_trades WHERE user_id=? AND idempotency_key=?').bind(user.id, idempotencyKey).first<{ id: string; status: string }>();
-        if (dup) return json({ tradeId: dup.id, status: dup.status, replayed: true });
+        const dup = await env.DB.prepare('SELECT id,status,stock_id,account_id,amount_cents FROM stock_trades WHERE user_id=? AND idempotency_key=?').bind(user.id, idempotencyKey).first<{ id: string; status: string; stock_id: string; account_id: string; amount_cents: number }>();
+        if (dup) {
+          if (dup.stock_id !== stockId || dup.account_id !== accountId || dup.amount_cents !== cents)
+            fail(409, 'IDEMPOTENCY_CONFLICT', 'This request was already used for a different investment.');
+          return json({ tradeId: dup.id, status: dup.status, replayed: true });
+        }
       }
       throw error;
     }
