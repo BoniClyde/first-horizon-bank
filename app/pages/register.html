@@ -6,7 +6,7 @@
 <title>Enroll | First Horizon Bank</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;min-height:100%}
+html,body{min-height:100%}
 body{
   font:14px/1.5 "Source Sans Pro","Segoe UI",system-ui,sans-serif;
   color:#14181d;
@@ -18,114 +18,125 @@ body{
   min-height:100%;
 }
 
-
-
-/* ── layout ─────────────────────────────────────────── */
 .page{
-  position:relative;z-index:1;
   display:flex;flex-direction:column;
   align-items:center;justify-content:center;
-  min-height:100%;
+  min-height:100vh;
   padding:32px 16px 56px;
 }
 
 .card{
   background:#fff;border-radius:4px;
-  padding:40px 48px 36px;
-  width:100%;max-width:380px;
-  text-align:center;
-  box-shadow:0 2px 24px rgba(0,0,0,.18);
+  padding:36px 44px 32px;
+  width:100%;max-width:400px;
+  box-shadow:0 2px 24px rgba(0,0,0,.22);
 }
 
-.logo{margin-bottom:20px}
-.logo img{height:70px;width:auto;object-fit:contain}
+.logo{text-align:center;margin-bottom:18px}
+.logo img{height:64px;width:auto;object-fit:contain}
 
-/* back button */
-.back-row{
-  display:flex;align-items:center;gap:6px;
-  margin-bottom:16px;cursor:pointer;
-  color:#1565c0;font-size:13px;font-weight:600;
-  background:none;border:none;padding:0;
-}
-.back-row:hover{text-decoration:underline}
-.back-row svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-h1{font-size:19px;font-weight:600;margin-bottom:22px;text-align:center;color:#14181d}
+h1{font-size:18px;font-weight:600;margin-bottom:20px;text-align:center;color:#14181d}
 
 /* steps */
 .step{display:none}
 .step.active{display:block}
 
-/* progress dots */
-.dots{display:flex;justify-content:center;gap:8px;margin-bottom:24px}
-.dot{width:8px;height:8px;border-radius:50%;background:#e3e5e8;transition:background .2s}
-.dot.active{background:#1565c0}
-.dot.done{background:#9ca3af}
+/* progress */
+.progress{display:flex;align-items:center;margin-bottom:24px;gap:0}
+.prog-step{flex:1;text-align:center;font-size:11px;font-weight:600;color:#9ca3af;position:relative}
+.prog-step .circle{width:28px;height:28px;border-radius:50%;background:#e3e5e8;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin:0 auto 4px;border:2px solid #e3e5e8;transition:all .2s}
+.prog-step.active .circle{background:#0e4d90;color:#fff;border-color:#0e4d90}
+.prog-step.done .circle{background:#15803d;color:#fff;border-color:#15803d}
+.prog-step.active,.prog-step.done{color:#14181d}
+.prog-line{flex:1;height:2px;background:#e3e5e8;margin-bottom:18px;transition:background .2s}
+.prog-line.done{background:#15803d}
 
 /* fields */
-.field{margin-bottom:14px;text-align:left}
-input[type=text],input[type=password],input[type=email],input[type=tel]{
-  width:100%;height:48px;
-  border:1px solid #d1d5db;border-radius:8px;
-  padding:0 36px 0 14px;
-  font:inherit;font-size:14px;color:#14181d;
-  background:#fff;
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;margin-bottom:5px}
+.field input,.field select{
+  width:100%;height:46px;border:1.5px solid #d1d5db;border-radius:6px;
+  padding:0 14px;font:inherit;font-size:14px;color:#14181d;background:#fff;
+  transition:border-color .15s;
 }
-input:focus{outline:2px solid #1565c0;border-color:transparent}
-input::placeholder{color:#9ca3af}
+.field input:focus,.field select:focus{outline:none;border-color:#0e4d90;box-shadow:0 0 0 3px rgba(14,77,144,.1)}
+.field input::placeholder{color:#9ca3af}
+.field .hint{font-size:11px;color:#9ca3af;margin-top:4px}
+.field .err{font-size:11px;color:#c62828;margin-top:4px;display:none}
+.field.has-error input{border-color:#c62828}
+.field.has-error .err{display:block}
 
-/* info icon inside account number */
-.input-wrap{position:relative}
-.input-wrap .info-icon{
-  position:absolute;right:12px;top:50%;transform:translateY(-50%);
-  color:#9ca3af;cursor:help;
-  width:18px;height:18px;
-}
-.input-wrap .info-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* input group with icon */
+.input-group{position:relative}
+.input-group input{padding-right:40px}
+.input-group .icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#9ca3af;display:flex}
+.input-group .icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-.hint{font-size:11px;color:#9ca3af;margin-top:4px;text-align:left}
-
-/* password wrap */
+/* pw wrap */
 .pw-wrap{position:relative}
 .pw-wrap input{padding-right:46px}
-.pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:#9ca3af;display:flex;align-items:center;padding:4px}
-.pw-toggle:hover{color:#1565c0}
-.pw-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:#9ca3af;display:flex;padding:4px}
+.pw-toggle:hover{color:#0e4d90}
+.pw-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* strength bar */
-.strength-bar{display:flex;gap:4px;margin-top:7px}
-.strength-bar span{flex:1;height:4px;border-radius:2px;background:#e3e5e8;transition:background .25s}
-.strength-label{font-size:11px;color:#6b7280;margin-top:4px;min-height:14px;text-align:left}
+.strength-wrap{margin-top:6px}
+.strength-bar{display:flex;gap:3px}
+.strength-bar span{flex:1;height:4px;border-radius:2px;background:#e3e5e8;transition:background .2s}
+.strength-text{font-size:11px;color:#6b7280;margin-top:3px;min-height:14px}
 
-/* next button */
+/* row split */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* back */
+.back-btn{background:none;border:none;padding:0;color:#0e4d90;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;margin-bottom:16px}
+.back-btn:hover{text-decoration:underline}
+.back-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* button */
 .btn-next{
-  width:100%;height:46px;border:0;border-radius:24px;
-  background:#9e9e9e;color:#fff;
+  width:100%;height:46px;border:0;border-radius:6px;
+  background:#0e4d90;color:#fff;
   font:inherit;font-size:14px;font-weight:700;
-  cursor:pointer;transition:background .2s;
-  margin-top:8px;
+  cursor:pointer;margin-top:8px;
+  transition:background .15s;
 }
-.btn-next.ready{background:#1565c0}
-.btn-next:disabled{opacity:.6;cursor:not-allowed}
+.btn-next:hover{background:#1a5fa8}
+.btn-next:disabled{opacity:.55;cursor:not-allowed}
 
-.msg{min-height:16px;margin-top:8px;font-size:13px;text-align:center;color:#c62828}
-.msg.ok{color:#1b7a3e}
+/* msg */
+.msg{font-size:13px;text-align:center;min-height:18px;margin-top:8px;color:#c62828}
+.msg.ok{color:#15803d}
 
-/* legal note */
-.note{font-size:11px;color:#9ca3af;margin-top:16px;line-height:1.5;text-align:center}
-.note a{color:#1565c0}
+/* KYC verify screen */
+.kyc-verify{text-align:center;padding:16px 0}
+.kyc-spinner{width:48px;height:48px;border:4px solid #e3e5e8;border-top-color:#0e4d90;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.kyc-check{display:none;width:48px;height:48px;margin:0 auto 16px}
+.kyc-check svg{width:48px;height:48px}
+.kyc-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.kyc-sub{font-size:13px;color:#6b7280}
 
+/* review block */
+.review-table{width:100%;font-size:13px;border-collapse:collapse;margin-bottom:16px}
+.review-table td{padding:7px 0;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.review-table td:first-child{color:#6b7280;width:40%;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding-right:12px}
+
+/* footer */
 .foot{text-align:center;border-top:1px solid #e3e5e8;margin-top:18px;padding-top:14px;font-size:13px;color:#6b7280}
-a{color:#1565c0;font-weight:600;text-decoration:none}
-a:hover{text-decoration:underline}
+.foot a{color:#0e4d90;font-weight:600;text-decoration:none}
+.foot a:hover{text-decoration:underline}
 
-.legal{margin-top:20px;font-size:11px;color:rgba(255,255,255,.65);text-align:center;max-width:380px}
+.legal{margin-top:20px;font-size:11px;color:rgba(255,255,255,.65);text-align:center;max-width:400px}
 .legal a{color:rgba(255,255,255,.8)}
+
+@media(max-width:480px){
+  .card{padding:24px 20px 20px}
+  .row2{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-
-
 
 <div class="page">
   <div class="card">
@@ -133,100 +144,136 @@ a:hover{text-decoration:underline}
       <img src="/assets/img/fhb-logo.png" alt="First Horizon Bank">
     </div>
 
-    <!-- progress dots -->
-    <div class="dots">
-      <div class="dot active" id="dot1"></div>
-      <div class="dot" id="dot2"></div>
-      <div class="dot" id="dot3"></div>
+    <!-- Progress indicator -->
+    <div class="progress">
+      <div class="prog-step active" id="prog1"><div class="circle">1</div>Identity</div>
+      <div class="prog-line" id="pline1"></div>
+      <div class="prog-step" id="prog2"><div class="circle">2</div>Credentials</div>
+      <div class="prog-line" id="pline2"></div>
+      <div class="prog-step" id="prog3"><div class="circle">3</div>Verify</div>
+      <div class="prog-line" id="pline3"></div>
+      <div class="prog-step" id="prog4"><div class="circle">4</div>Confirm</div>
     </div>
 
-    <!-- Step 1: Identity verification -->
+    <!-- ── Step 1: Identity ── -->
     <div class="step active" id="step1">
-      <h1>New user enrollment</h1>
+      <h1>Identity verification</h1>
 
-      <div class="field">
-        <input type="text" id="ssn" placeholder="Social Security number" autocomplete="off" inputmode="numeric">
-        <div class="hint">FIN and ITIN are also accepted</div>
-      </div>
-
-      <div class="field">
-        <div class="input-wrap">
-          <input type="text" id="acct" placeholder="Account number" autocomplete="off" inputmode="numeric">
-          <span class="info-icon" title="Your account number is on your statement or debit card">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          </span>
+      <div class="row2">
+        <div class="field" id="f-fname">
+          <label>First name</label>
+          <input type="text" id="fname" autocomplete="given-name" placeholder="Jane">
+          <div class="err">Required</div>
+        </div>
+        <div class="field" id="f-lname">
+          <label>Last name</label>
+          <input type="text" id="lname" autocomplete="family-name" placeholder="Smith">
+          <div class="err">Required</div>
         </div>
       </div>
 
-      <div class="field">
-        <input type="email" id="email" placeholder="Email" autocomplete="email" inputmode="email">
+      <div class="field" id="f-dob">
+        <label>Date of birth</label>
+        <input type="date" id="dob" autocomplete="bday" max="">
+        <div class="hint">Must be 18 or older</div>
+        <div class="err">Must be 18 or older</div>
       </div>
 
-      <div class="field">
-        <input type="tel" id="phone" placeholder="Phone" autocomplete="tel" inputmode="tel">
+      <div class="field" id="f-ssn">
+        <label>Social Security number</label>
+        <input type="text" id="ssn" inputmode="numeric" autocomplete="off" placeholder="XXX-XX-XXXX" maxlength="11">
+        <div class="hint">FIN and ITIN are also accepted</div>
+        <div class="err">Enter a valid 9-digit SSN</div>
       </div>
 
-      <button type="button" class="btn-next ready" id="btn-next1">Next</button>
-      <p class="msg" id="msg1" role="status"></p>
+      <div class="field" id="f-phone">
+        <label>Phone number</label>
+        <input type="tel" id="phone" inputmode="tel" autocomplete="tel" placeholder="(555) 000-0000">
+        <div class="err">Enter a valid phone number</div>
+      </div>
 
-      <p class="note">
-        For your security, your account information may take up to a business day to load to your dashboard.
-        For assistance, contact us at <a href="tel:{{PHONE_BRANCH_HREF}}">{{PHONE_BRANCH_DISPLAY}}</a>.
-      </p>
+      <div class="field" id="f-email">
+        <label>Email address</label>
+        <input type="email" id="email" inputmode="email" autocomplete="email" placeholder="jane@example.com">
+        <div class="err">Enter a valid email</div>
+      </div>
+
+      <button type="button" class="btn-next" id="btn1">Continue</button>
+      <p class="msg" id="msg1"></p>
     </div>
 
-    <!-- Step 2: Choose credentials -->
+    <!-- ── Step 2: Credentials ── -->
     <div class="step" id="step2">
-      <button type="button" class="back-row" id="btn-back2">
+      <button type="button" class="back-btn" id="back2">
         <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back
       </button>
-      <h1>New user enrollment</h1>
+      <h1>Create your login</h1>
 
-      <div class="field">
-        <input type="text" id="reg-name" placeholder="Full name" autocomplete="name">
+      <div class="field" id="f-userid">
+        <label>User ID</label>
+        <input type="text" id="reg-userid" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. jane.smith">
+        <div class="hint">Letters, numbers, dots, hyphens. 3–40 characters.</div>
+        <div class="err">User ID must be 3–40 characters (letters, numbers, dots, hyphens)</div>
       </div>
 
-      <div class="field">
-        <input type="text" id="reg-userid" placeholder="Choose a User ID" autocomplete="username" autocapitalize="none" spellcheck="false">
-        <div class="hint">Letters, numbers, and periods only. Min 4 characters.</div>
-      </div>
-
-      <div class="field">
+      <div class="field" id="f-pw">
+        <label>Password</label>
         <div class="pw-wrap">
-          <input type="password" id="reg-password" placeholder="Choose a password" autocomplete="new-password">
+          <input type="password" id="reg-password" autocomplete="new-password" placeholder="Min 12 characters">
           <button type="button" class="pw-toggle" id="pw-toggle1" aria-label="Show password">
             <svg id="eye1-open" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             <svg id="eye1-closed" viewBox="0 0 24 24" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           </button>
         </div>
-        <div class="strength-bar" id="str-bar"><span id="s1"></span><span id="s2"></span><span id="s3"></span><span id="s4"></span></div>
-        <div class="strength-label" id="str-label"></div>
+        <div class="strength-wrap">
+          <div class="strength-bar"><span id="s1"></span><span id="s2"></span><span id="s3"></span><span id="s4"></span></div>
+          <div class="strength-text" id="str-text"></div>
+        </div>
+        <div class="err" id="pw-err">Password must be 12+ chars with uppercase, number, and special character</div>
       </div>
 
-      <div class="field">
+      <div class="field" id="f-confirm">
+        <label>Confirm password</label>
         <div class="pw-wrap">
-          <input type="password" id="reg-confirm" placeholder="Confirm password" autocomplete="new-password">
+          <input type="password" id="reg-confirm" autocomplete="new-password" placeholder="Repeat password">
           <button type="button" class="pw-toggle" id="pw-toggle2" aria-label="Show confirm password">
             <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
+        <div class="err">Passwords do not match</div>
       </div>
 
-      <button type="button" class="btn-next ready" id="btn-next2">Next</button>
-      <p class="msg" id="msg2" role="status"></p>
+      <button type="button" class="btn-next" id="btn2">Continue</button>
+      <p class="msg" id="msg2"></p>
     </div>
 
-    <!-- Step 3: Review & submit -->
+    <!-- ── Step 3: KYC Verification ── -->
     <div class="step" id="step3">
-      <button type="button" class="back-row" id="btn-back3">
+      <h1>Verifying your identity</h1>
+      <div class="kyc-verify">
+        <div class="kyc-spinner" id="kyc-spinner"></div>
+        <div class="kyc-check" id="kyc-check">
+          <svg viewBox="0 0 52 52" fill="none">
+            <circle cx="26" cy="26" r="25" stroke="#15803d" stroke-width="2" fill="#f0fdf4"/>
+            <polyline points="14,26 22,34 38,18" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </div>
+        <div class="kyc-title" id="kyc-title">Checking your information…</div>
+        <div class="kyc-sub" id="kyc-sub">This usually takes a few seconds</div>
+      </div>
+    </div>
+
+    <!-- ── Step 4: Review & Submit ── -->
+    <div class="step" id="step4">
+      <button type="button" class="back-btn" id="back4">
         <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back
       </button>
-      <h1>Confirm your details</h1>
+      <h1>Review & confirm</h1>
 
-      <div id="review-block" style="text-align:left;font-size:13px;border:1px solid #e3e5e8;border-radius:8px;padding:14px 16px;margin-bottom:20px;line-height:2"></div>
+      <table class="review-table" id="review-table"></table>
 
-      <button type="button" class="btn-next ready" id="btn-submit">Create Account</button>
-      <p class="msg" id="msg3" role="status"></p>
+      <button type="button" class="btn-next" id="btn4">Create account</button>
+      <p class="msg" id="msg4"></p>
     </div>
 
     <p class="foot">Already enrolled? <a href="/login">Sign in</a></p>
@@ -243,132 +290,213 @@ a:hover{text-decoration:underline}
 (function(){
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  // dots
-  function setDot(n){
-    for(let i=1;i<=3;i++){
-      const d = document.getElementById('dot'+i);
-      d.className = 'dot' + (i===n ? ' active' : i<n ? ' done' : '');
+  // Set DOB max to today
+  document.getElementById('dob').max = new Date().toISOString().slice(0,10);
+
+  // ── Progress ─────────────────────────────────────────────────────────────
+  function setProgress(n) {
+    for (var i = 1; i <= 4; i++) {
+      var p = document.getElementById('prog'+i);
+      p.className = 'prog-step' + (i === n ? ' active' : i < n ? ' done' : '');
+    }
+    for (var j = 1; j <= 3; j++) {
+      document.getElementById('pline'+j).className = 'prog-line' + (j < n ? ' done' : '');
     }
   }
 
-  // steps
-  function showStep(n){
-    [1,2,3].forEach(i => {
-      document.getElementById('step'+i).classList.toggle('active', i===n);
-    });
-    setDot(n);
+  function showStep(n) {
+    for (var i = 1; i <= 4; i++) {
+      document.getElementById('step'+i).classList.toggle('active', i === n);
+    }
+    setProgress(n);
+    window.scrollTo(0, 0);
   }
 
-  // ── Step 1 ──
-  document.getElementById('btn-next1').addEventListener('click', function(){
-    const ssn   = document.getElementById('ssn').value.trim();
-    const acct  = document.getElementById('acct').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const msg = document.getElementById('msg1');
-    if (!ssn)   { msg.textContent = 'Please enter your Social Security number.'; return; }
-    if (!acct)  { msg.textContent = 'Please enter your account number.'; return; }
-    if (!email) { msg.textContent = 'Please enter your email address.'; return; }
-    if (!phone) { msg.textContent = 'Please enter your phone number.'; return; }
+  // ── Field validation helpers ─────────────────────────────────────────────
+  function fieldErr(id, show) {
+    var f = document.getElementById('f-' + id);
+    if (f) f.classList.toggle('has-error', show);
+  }
+  function clearErrors() {
+    document.querySelectorAll('.field.has-error').forEach(function(f){ f.classList.remove('has-error'); });
+  }
+
+  // ── SSN formatting ───────────────────────────────────────────────────────
+  document.getElementById('ssn').addEventListener('input', function(){
+    var digits = this.value.replace(/\D/g,'').slice(0,9);
+    if (digits.length > 5) this.value = digits.slice(0,3)+'-'+digits.slice(3,5)+'-'+digits.slice(5);
+    else if (digits.length > 3) this.value = digits.slice(0,3)+'-'+digits.slice(3);
+    else this.value = digits;
+  });
+
+  // ── Phone formatting ─────────────────────────────────────────────────────
+  document.getElementById('phone').addEventListener('input', function(){
+    var d = this.value.replace(/\D/g,'').slice(0,10);
+    if (d.length > 6) this.value = '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+    else if (d.length > 3) this.value = '('+d.slice(0,3)+') '+d.slice(3);
+    else this.value = d;
+  });
+
+  // ── Password strength ────────────────────────────────────────────────────
+  var pwInput = document.getElementById('reg-password');
+  var segs = ['s1','s2','s3','s4'].map(function(id){ return document.getElementById(id); });
+  var COLORS = ['','#e53e3e','#e53e3e','#ed8936','#38a169'];
+  var LABELS = ['','Weak — add length & symbols','Fair — add uppercase & numbers','Good — add a special character','Strong'];
+
+  function pwScore(pw) {
+    if (!pw) return 0;
+    var score = 0;
+    if (pw.length >= 8) score = 1;
+    if (pw.length >= 12) score = 2;
+    if (score >= 1 && /[0-9]/.test(pw) && /[A-Z]/.test(pw)) score = Math.max(score, 3);
+    if (score >= 1 && /[^a-zA-Z0-9]/.test(pw)) score = 4;
+    return score;
+  }
+
+  pwInput.addEventListener('input', function(){
+    var sc = pwScore(this.value);
+    segs.forEach(function(s, i){ s.style.background = i < sc ? COLORS[sc] : ''; });
+    var t = document.getElementById('str-text');
+    t.textContent = this.value ? LABELS[sc] : '';
+    t.style.color = COLORS[sc] || '';
+  });
+
+  // pw show/hide
+  function pwToggle(btnId, inputId, openId, closedId) {
+    document.getElementById(btnId).addEventListener('click', function(){
+      var inp = document.getElementById(inputId);
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (openId) document.getElementById(openId).style.display = show ? 'none' : '';
+      if (closedId) document.getElementById(closedId).style.display = show ? '' : 'none';
+    });
+  }
+  pwToggle('pw-toggle1','reg-password','eye1-open','eye1-closed');
+  pwToggle('pw-toggle2','reg-confirm',null,null);
+
+  // ── Step 1 validation ────────────────────────────────────────────────────
+  document.getElementById('btn1').addEventListener('click', function(){
+    clearErrors();
+    var fname  = document.getElementById('fname').value.trim();
+    var lname  = document.getElementById('lname').value.trim();
+    var dob    = document.getElementById('dob').value;
+    var ssn    = document.getElementById('ssn').value.replace(/\D/g,'');
+    var phone  = document.getElementById('phone').value.replace(/\D/g,'');
+    var email  = document.getElementById('email').value.trim();
+    var msg    = document.getElementById('msg1');
+    var ok = true;
+
+    if (!fname) { fieldErr('fname', true); ok = false; }
+    if (!lname) { fieldErr('lname', true); ok = false; }
+
+    if (!dob) { fieldErr('dob', true); ok = false; }
+    else {
+      var age = (Date.now() - new Date(dob).getTime()) / (365.25*24*60*60*1000);
+      if (age < 18) { fieldErr('dob', true); ok = false; }
+    }
+
+    if (ssn.length !== 9) { fieldErr('ssn', true); ok = false; }
+    if (phone.length < 10) { fieldErr('phone', true); ok = false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fieldErr('email', true); ok = false; }
+
+    if (!ok) return;
     msg.textContent = '';
     showStep(2);
   });
 
-  // ── Step 2 ──
-  // password strength
-  const pwInput = document.getElementById('reg-password');
-  const segs = ['s1','s2','s3','s4'].map(id => document.getElementById(id));
-  const strLabel = document.getElementById('str-label');
-  const COLORS = ['','#e53e3e','#e53e3e','#ed8936','#38a169'];
-  const LABELS = ['','Weak','Fair','Good','Strong'];
-  function calcStr(pw){
-    if(!pw) return 0;
-    let s=0;
-    if(pw.length>=8) s=1;
-    if(pw.length>=12) s=2;
-    if(s>=1 && /[0-9]/.test(pw) && /[A-Z]/.test(pw)) s=Math.max(s,3);
-    if(s>=1 && /[^a-zA-Z0-9]/.test(pw)) s=4;
-    return s;
-  }
-  pwInput.addEventListener('input', function(){
-    const sc = calcStr(this.value);
-    segs.forEach((s,i) => s.style.background = i<sc ? COLORS[sc] : '');
-    strLabel.textContent = this.value ? LABELS[sc] : '';
-    strLabel.style.color = COLORS[sc]||'';
-  });
+  // ── Step 2 validation ────────────────────────────────────────────────────
+  document.getElementById('back2').addEventListener('click', function(){ showStep(1); });
 
-  // pw toggles
-  function makeToggle(btnId, inputId, openId, closedId){
-    const btn = document.getElementById(btnId);
-    const inp = document.getElementById(inputId);
-    const eo  = openId  ? document.getElementById(openId)  : null;
-    const ec  = closedId? document.getElementById(closedId): null;
-    if(!btn) return;
-    btn.addEventListener('click', function(){
-      const show = inp.type==='password';
-      inp.type = show ? 'text' : 'password';
-      if(eo) eo.style.display = show ? 'none' : '';
-      if(ec) ec.style.display = show ? '' : 'none';
-    });
-  }
-  makeToggle('pw-toggle1','reg-password','eye1-open','eye1-closed');
-  makeToggle('pw-toggle2','reg-confirm',null,null);
+  document.getElementById('btn2').addEventListener('click', function(){
+    clearErrors();
+    var userId  = document.getElementById('reg-userid').value.trim();
+    var pw      = pwInput.value;
+    var confirm = document.getElementById('reg-confirm').value;
+    var msg     = document.getElementById('msg2');
+    var ok      = true;
 
-  document.getElementById('btn-back2').addEventListener('click', () => showStep(1));
+    if (!/^[a-zA-Z0-9._-]{3,40}$/.test(userId)) { fieldErr('userid', true); ok = false; }
+    if (pw.length < 12 || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw) || !/[^a-zA-Z0-9]/.test(pw)) {
+      document.getElementById('f-pw').classList.add('has-error'); ok = false;
+    }
+    if (pw !== confirm) { fieldErr('confirm', true); ok = false; }
 
-  document.getElementById('btn-next2').addEventListener('click', function(){
-    const name    = document.getElementById('reg-name').value.trim();
-    const userId  = document.getElementById('reg-userid').value.trim();
-    const pw      = pwInput.value;
-    const confirm = document.getElementById('reg-confirm').value;
-    const msg     = document.getElementById('msg2');
-    if(!name)   { msg.textContent='Please enter your full name.'; return; }
-    if(!userId || userId.length<4) { msg.textContent='User ID must be at least 4 characters.'; return; }
-    if(pw.length<12) { msg.textContent='Password must be at least 12 characters.'; return; }
-    if(pw!==confirm) { msg.textContent='Passwords do not match.'; return; }
-    msg.textContent='';
+    if (!ok) { msg.textContent = 'Please fix the errors above.'; return; }
+    if (pwScore(pw) < 2) { msg.textContent = 'Please choose a stronger password.'; return; }
+    msg.textContent = '';
 
-    // Build review block
-    const email = document.getElementById('email').value.trim();
-    document.getElementById('review-block').innerHTML =
-      `<div><strong>Name</strong><br>${name}</div>` +
-      `<div><strong>User ID</strong><br>${userId}</div>` +
-      `<div><strong>Email</strong><br>${email}</div>`;
-
+    // ── Step 3: KYC simulation ───────────────────────────────────────────
     showStep(3);
+    setTimeout(function(){
+      document.getElementById('kyc-spinner').style.display = 'none';
+      document.getElementById('kyc-check').style.display = 'block';
+      document.getElementById('kyc-title').textContent = 'Identity verified';
+      document.getElementById('kyc-sub').textContent = 'Your information has been confirmed';
+      setTimeout(function(){
+        // Build review table
+        var fname = document.getElementById('fname').value.trim();
+        var lname = document.getElementById('lname').value.trim();
+        var email = document.getElementById('email').value.trim();
+        var phone = document.getElementById('phone').value.trim();
+        var dob   = document.getElementById('dob').value;
+        var rows = [
+          ['Name',    fname + ' ' + lname],
+          ['Date of birth', dob],
+          ['Email',   email],
+          ['Phone',   phone],
+          ['User ID', userId],
+          ['SSN',     '•••-••-' + document.getElementById('ssn').value.replace(/\D/g,'').slice(-4)],
+        ];
+        var html = rows.map(function(r){
+          return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';
+        }).join('');
+        document.getElementById('review-table').innerHTML = html;
+        showStep(4);
+      }, 1200);
+    }, 2500);
   });
 
-  // ── Step 3 ──
-  document.getElementById('btn-back3').addEventListener('click', () => showStep(2));
+  // ── Step 4: Submit ───────────────────────────────────────────────────────
+  document.getElementById('back4').addEventListener('click', function(){ showStep(2); });
 
-  document.getElementById('btn-submit').addEventListener('click', async function(){
-    const msg     = document.getElementById('msg3');
-    const btn     = this;
-    const name    = document.getElementById('reg-name').value.trim();
-    const email   = document.getElementById('email').value.trim();
-    const userId  = document.getElementById('reg-userid').value.trim();
-    const password= pwInput.value;
+  document.getElementById('btn4').addEventListener('click', async function(){
+    var btn  = this;
+    var msg  = document.getElementById('msg4');
+    btn.disabled = true; btn.textContent = 'Creating account…';
+    msg.textContent = '';
 
-    btn.disabled=true; btn.textContent='Creating account\u2026';
-    msg.textContent='';
+    var fname   = document.getElementById('fname').value.trim();
+    var lname   = document.getElementById('lname').value.trim();
+    var email   = document.getElementById('email').value.trim();
+    var phone   = document.getElementById('phone').value.trim();
+    var dob     = document.getElementById('dob').value;
+    var ssn     = document.getElementById('ssn').value.replace(/\D/g,'');
+    var userId  = document.getElementById('reg-userid').value.trim();
+    var password= pwInput.value;
 
-    try{
-      const res = await fetch('/api/auth/register',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        credentials:'same-origin',
-        body: JSON.stringify({ name, email, userId, password, simulationAcknowledged: true })
+    try {
+      var res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          name: fname + ' ' + lname,
+          email, phone, ssn,
+          dateOfBirth: dob,
+          userId, password,
+          simulationAcknowledged: true
+        })
       });
-      const data = await res.json();
-      if(!res.ok){
+      var data = await res.json();
+      if (!res.ok) {
         msg.textContent = data.error?.message || 'Registration failed. Please try again.';
-        btn.disabled=false; btn.textContent='Create Account';
+        btn.disabled = false; btn.textContent = 'Create account';
         return;
       }
-      window.location.href='/dashboard';
-    } catch(ex){
-      msg.textContent='Network error. Check your connection.';
-      btn.disabled=false; btn.textContent='Create Account';
+      window.location.href = '/dashboard';
+    } catch(ex) {
+      msg.textContent = 'Network error. Check your connection.';
+      btn.disabled = false; btn.textContent = 'Create account';
     }
   });
 })();

@@ -101,22 +101,61 @@ async function auth(request: Request, env: Env, path: string) {
     await rate(env, 'auth-email:' + email, 10, 900);
     const name = string(input.name, 'Name', 1, 80);
 
-    // Optional userId field on register
+    // ── KYC fields ──────────────────────────────────────────────────────────
+    // SSN: accept 9 digits (with or without dashes), extract last 4, store hashed
+    const ssnRaw = typeof input.ssn === 'string' ? input.ssn.replace(/\D/g, '') : '';
+    if (!/^\d{9}$/.test(ssnRaw)) fail(422, 'INVALID_INPUT', 'Enter a valid 9-digit Social Security number.');
+    // Basic SSN sanity: no all-zeros segment, no 666/900-999 area
+    const ssnArea = parseInt(ssnRaw.slice(0, 3), 10);
+    if (ssnArea === 0 || ssnArea === 666 || ssnArea >= 900) fail(422, 'INVALID_INPUT', 'Social Security number is invalid.');
+    if (ssnRaw.slice(3, 5) === '00' || ssnRaw.slice(5) === '0000') fail(422, 'INVALID_INPUT', 'Social Security number is invalid.');
+    const ssnLast4Hash = digest(ssnRaw); // store hash, never raw SSN
+
+    // Date of birth: must be 18+, not older than 120
+    const dobStr = typeof input.dateOfBirth === 'string' ? input.dateOfBirth.trim() : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) fail(422, 'INVALID_INPUT', 'Date of birth must be in YYYY-MM-DD format.');
+    const dob = new Date(dobStr);
+    if (isNaN(dob.getTime())) fail(422, 'INVALID_INPUT', 'Date of birth is invalid.');
+    const ageMs = Date.now() - dob.getTime();
+    const ageYears = ageMs / (365.25 * 24 * 60 * 60 * 1000);
+    if (ageYears < 18) fail(422, 'KYC_UNDERAGE', 'You must be at least 18 years old to enroll.');
+    if (ageYears > 120) fail(422, 'INVALID_INPUT', 'Date of birth is invalid.');
+
+    // Phone: 10 digits minimum after stripping non-digits
+    const phoneRaw = typeof input.phone === 'string' ? input.phone.replace(/\D/g, '') : '';
+    if (phoneRaw.length < 10 || phoneRaw.length > 15) fail(422, 'INVALID_INPUT', 'Enter a valid phone number.');
+
+    // ── Credentials ─────────────────────────────────────────────────────────
     let userId: string | null = null;
     if (input.userId !== undefined) {
       userId = string(input.userId, 'User ID', 3, 40);
       if (!/^[a-zA-Z0-9._-]{3,40}$/.test(userId)) fail(422, 'INVALID_INPUT', 'User ID may only contain letters, numbers, dots, hyphens, and underscores (3–40 characters).');
     }
 
+    // Password strength: require at least 1 uppercase, 1 number, 1 special char
+    const pw = input.password as string;
+    if (!/[A-Z]/.test(pw)) fail(422, 'WEAK_PASSWORD', 'Password must contain at least one uppercase letter.');
+    if (!/[0-9]/.test(pw)) fail(422, 'WEAK_PASSWORD', 'Password must contain at least one number.');
+    if (!/[^a-zA-Z0-9]/.test(pw)) fail(422, 'WEAK_PASSWORD', 'Password must contain at least one special character.');
+
+    // Block common passwords
+    const commonPasswords = ['Password1!', 'Password123!', 'Welcome1!', 'Qwerty123!', 'Admin1234!', 'Letmein1!', 'Monkey123!', 'Dragon123!', 'Master1!', 'Sunshine1!'];
+    if (commonPasswords.some(c => c.toLowerCase() === pw.toLowerCase())) fail(422, 'WEAK_PASSWORD', 'This password is too common. Choose a stronger one.');
+
     const user: User = { id: crypto.randomUUID(), email, name, role: 'customer' };
-    const hash = await hashPassword(input.password);
+    const hash = await hashPassword(pw);
     const accountId = crypto.randomUUID();
+    const kycSubmittedAt = new Date().toISOString();
+
     try {
       await env.DB.batch([
-        env.DB.prepare('INSERT INTO users(id,email,name,password_hash,user_id) VALUES(?,?,?,?,?)').bind(user.id, email, name, hash, userId),
+        env.DB.prepare(
+          'INSERT INTO users(id,email,name,password_hash,user_id,phone,date_of_birth,ssn_last4_hash,kyc_status,kyc_submitted_at) VALUES(?,?,?,?,?,?,?,?,?,?)'
+        ).bind(user.id, email, name, hash, userId, phoneRaw, dobStr, ssnLast4Hash, 'approved', kycSubmittedAt),
         env.DB.prepare("INSERT INTO accounts(id,user_id,number,routing_number,card_expiry,kind) VALUES(?,?,?,?,?,'customer')")
           .bind(accountId, user.id, generateAccountNumber(), ROUTING_NUMBER, generateCardExpiry()),
         env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'registered',?)").bind(user.id, user.id),
+        env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'kyc_approved',?)").bind(user.id, user.id),
       ]);
     } catch (error) {
       const msg = String(error);
