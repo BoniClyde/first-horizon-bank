@@ -261,13 +261,27 @@ h2{font-size:17px;font-weight:700;margin-bottom:6px}
     showScreen('step-upload'); setDots(1);
   });
 
-  // ── File → base64 ────────────────────────────────────────────────────────
+  // ── File → compressed base64 ─────────────────────────────────────────────
   function readFile(file) {
     return new Promise(function(resolve, reject) {
-      var r = new FileReader();
-      r.onload = function(e) { resolve(e.target.result); };
-      r.onerror = reject;
-      r.readAsDataURL(file);
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function() {
+        URL.revokeObjectURL(url);
+        // Resize to max 1200px wide/tall, compress to JPEG 80%
+        var maxDim = 1200;
+        var w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.80));
+      };
+      img.onerror = reject;
+      img.src = url;
     });
   }
 

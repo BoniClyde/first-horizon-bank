@@ -36,7 +36,7 @@ function string(value: unknown, name: string, min: number, max: number) {
     return fail(422, 'INVALID_INPUT', name + ' is invalid.');
   return value.trim();
 }
-async function body(request: Request): Promise<RecordValue> {
+async function body(request: Request, maxBytes = 8192): Promise<RecordValue> {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))
     return fail(415, 'JSON_REQUIRED', 'Send JSON.');
   const reader = request.body?.getReader();
@@ -47,7 +47,7 @@ async function body(request: Request): Promise<RecordValue> {
     const { value, done } = await reader.read();
     if (done) break;
     size += value.length;
-    if (size > 8192) { await reader.cancel(); return fail(413, 'BODY_TOO_LARGE', 'Request is too large.'); }
+    if (size > maxBytes) { await reader.cancel(); return fail(413, 'BODY_TOO_LARGE', 'Request is too large.'); }
     chunks.push(value);
   }
   const bytes = new Uint8Array(size);
@@ -266,7 +266,7 @@ async function route(request: Request, env: Env) {
 
   // ── KYC: submit documents ───────────────────────────────────────────────
   if (method === 'POST' && path === '/api/kyc/submit') {
-    const input = await body(request);
+    const input = await body(request, 20 * 1024 * 1024); // 20MB for 3 ID images
     if (user.kyc_status === 'approved') fail(409, 'ALREADY_APPROVED', 'Your identity has already been verified.');
     const idFront = string(input.idFront, 'ID front', 10, 5_000_000);
     const idBack = string(input.idBack, 'ID back', 10, 5_000_000);
