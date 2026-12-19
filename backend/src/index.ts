@@ -42,6 +42,10 @@ class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
 const fail = (status: number, code: string, message: string): never => { throw new ApiError(status, code, message); };
+function validateStockLimits(min: unknown, max: unknown) {
+  if (typeof min !== 'number' || typeof max !== 'number' || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min < 1 || max < min)
+    fail(422, 'INVALID_STOCK_LIMITS', 'Stock minimum and maximum must be positive exact amounts, with maximum at least minimum.');
+}
 function json(value: unknown, status = 200, headers: Record<string, string> = {}) {
   return Response.json(value, {
     status, headers: {
@@ -185,8 +189,8 @@ async function transfer(request: Request, env: Env, user: User, funding: boolean
   if (funding && user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
   const input = await body(request);
   const key = string(request.headers.get('Idempotency-Key'), 'Idempotency-Key', 8, 128);
-  const cents = amountCents(input.amount);
-  if (cents === null) return fail(422, 'INVALID_AMOUNT', 'Enter an exact positive amount up to 100000.00.');
+  const cents = amountCents(input.amount, funding ? Number.MAX_SAFE_INTEGER : 10000000);
+  if (cents === null) return fail(422, 'INVALID_AMOUNT', funding ? 'Enter a positive amount within the supported currency range, with at most two decimal places.' : 'Enter an exact positive amount up to 100000.00.');
   const recipientNumber = string(input.recipientAccount, 'Recipient account', 6, 40).toUpperCase();
   const source = funding ? 'system-funding' : string(input.sourceAccountId, 'Source account', 1, 64);
   const memo = input.memo === undefined ? '' : string(input.memo, 'Memo', 0, 140);
@@ -224,6 +228,7 @@ async function transfer(request: Request, env: Env, user: User, funding: boolean
       return json({ transferId: existing.id, status: 'completed', replayed: true });
     }
     const message = String(error);
+    if (message.includes('BALANCE_RANGE_EXCEEDED')) fail(422, 'BALANCE_RANGE_EXCEEDED', 'This credit would exceed the supported account balance range.');
     if (message.includes('INSUFFICIENT_FUNDS')) fail(422, 'INSUFFICIENT_FUNDS', 'Insufficient funds.');
     if (message.includes('FORBIDDEN_')) fail(403, 'FORBIDDEN', 'This source account is unavailable.');
     if (message.includes('ACCOUNT_UNAVAILABLE')) fail(422, 'ACCOUNT_UNAVAILABLE', 'An account is unavailable or frozen.');
@@ -633,9 +638,9 @@ async function route(request: Request, env: Env) {
     if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
     const input = await body(request);
     const key = string(request.headers.get('Idempotency-Key') ?? (input.idempotencyKey as string ?? ''), 'Idempotency-Key', 8, 128);
-    const cents = amountCents(input.amount as string);
-    if (cents === null) fail(422, 'INVALID_AMOUNT', 'Enter a valid amount up to 100000.00.');
     const direction = input.direction === 'debit' ? 'debit' : 'credit';
+    const cents = amountCents(input.amount, direction === 'credit' ? Number.MAX_SAFE_INTEGER : 10000000);
+    if (cents === null) fail(422, 'INVALID_AMOUNT', 'Enter a valid amount within the supported currency range.');
     const targetAccountId = string(input.accountId, 'Account', 1, 64);
     const memo = input.memo === undefined ? (direction === 'credit' ? 'Admin credit' : 'Admin debit') : string(input.memo, 'Memo', 0, 140);
     // For credit: system-funding → account. For debit: account → system-funding (using existing transfer infrastructure)
@@ -658,7 +663,10 @@ async function route(request: Request, env: Env) {
       // Credit: use existing demo-funding path
       const acctRow = await env.DB.prepare('SELECT number FROM accounts WHERE id=?').bind(targetAccountId).first<{ number: string }>();
       if (!acctRow) fail(404, 'NOT_FOUND', 'Account not found.');
-      return transfer({ ...request, headers: new Headers({ ...Object.fromEntries(request.headers), 'Idempotency-Key': key }) } as Request, env, user, true);
+      return transfer(new Request(request.url, { method: 'POST',
+        headers: new Headers({ ...Object.fromEntries(request.headers), 'Idempotency-Key': key, 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ recipientAccount: acctRow!.number, amount: input.amount, memo }),
+      }), env, user, true);
     }
   }
   if (method === 'GET' && path === '/api/transactions') {
@@ -692,7 +700,7 @@ async function route(request: Request, env: Env) {
     const accountId = string(input.accountId, 'Account ID', 1, 64);
     const idempotencyKey = string(input.idempotencyKey, 'Idempotency key', 8, 128);
     const rawAmount = input.amount;
-    const cents = amountCents(rawAmount);
+    const cents = amountCents(rawAmount, Number.MAX_SAFE_INTEGER);
     if (cents === null) fail(422, 'INVALID_AMOUNT', 'Enter a valid positive amount.');
 
     // Fetch stock
@@ -771,8 +779,9 @@ async function route(request: Request, env: Env) {
     const changePct = typeof input.change_pct === 'number' ? input.change_pct : 0;
     const profitPct = typeof input.profit_pct === 'number' ? input.profit_pct : 5.0;
     const durationHours = typeof input.duration_hours === 'number' ? Math.floor(input.duration_hours) : 24;
-    const minCents = typeof input.min_amount_cents === 'number' ? Math.floor(input.min_amount_cents) : 1000;
-    const maxCents = typeof input.max_amount_cents === 'number' ? Math.floor(input.max_amount_cents) : 10000000;
+    const minCents = input.min_amount_cents ?? 1000;
+    const maxCents = input.max_amount_cents ?? 10000000;
+    validateStockLimits(minCents, maxCents);
     const featured = input.featured ? 1 : 0;
     const status = input.status !== undefined ? (input.status ? 1 : 0) : 1;
     const id = crypto.randomUUID();
@@ -791,6 +800,9 @@ async function route(request: Request, env: Env) {
     const sid = adminStockId[1];
     if (method === 'PUT') {
       const input = await body(request);
+      const current = await env.DB.prepare('SELECT min_amount_cents,max_amount_cents FROM stocks WHERE id=?').bind(sid).first<{ min_amount_cents: number; max_amount_cents: number }>();
+      if (!current) return fail(404, 'NOT_FOUND', 'Stock not found.');
+      validateStockLimits(input.min_amount_cents ?? current.min_amount_cents, input.max_amount_cents ?? current.max_amount_cents);
       const fields: string[] = [];
       const values: unknown[] = [];
       if (input.symbol !== undefined) { fields.push('symbol=?'); values.push(string(input.symbol, 'Symbol', 1, 10).toUpperCase()); }
@@ -849,6 +861,7 @@ async function route(request: Request, env: Env) {
     if (action === 'credit') {
       const profitCents = Math.floor(trade.amount_cents * trade.profit_pct / 100);
       const totalReturn = trade.amount_cents + profitCents;
+      if (!Number.isSafeInteger(totalReturn) || totalReturn < 1) fail(422, 'INVALID_AMOUNT', 'The stock return exceeds the supported currency range.');
       const transferKey = 'stock-credit:' + tradeId;
       const fingerprint = digest(JSON.stringify(['credit', tradeId, totalReturn]));
       await env.DB.batch([

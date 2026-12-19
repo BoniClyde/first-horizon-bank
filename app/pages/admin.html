@@ -779,9 +779,9 @@ $('fund-review-btn').onclick=function(){
   const direction=$('fund-direction').value;
   const memo=$('fund-memo').value.trim();
   if(!recipient||!amount){flash('fund-alert','Recipient and amount are required.','danger');return;}
-  try{Bank.amount(amount);}catch(e){flash('fund-alert',e.message,'danger');return;}
+  try{Bank.amount(amount, Number.MAX_SAFE_INTEGER);}catch(e){flash('fund-alert',e.message,'danger');return;}
   pendingFunding={recipient,amount,direction,memo,key:crypto.randomUUID()};
-  $('fund-review-text').textContent=direction.toUpperCase()+': '+Bank.money(Bank.amount(amount))+' → '+recipient+(memo?' ('+memo+')':'');
+  $('fund-review-text').textContent=direction.toUpperCase()+': '+Bank.money(Bank.amount(amount, Number.MAX_SAFE_INTEGER))+' → '+recipient+(memo?' ('+memo+')':'');
   $('fund-review-box').style.display='block';
   $('fund-confirm-btn').style.display='inline-flex';
   $('fund-confirm-btn').disabled=false;
@@ -887,6 +887,12 @@ $('sm-save-btn').onclick=async function(){
   const symbol=$('sm-symbol').value.trim().toUpperCase();
   const name=$('sm-name').value.trim();
   if(!symbol||!name){flash('stock-modal-alert','Symbol and name are required.','danger');return;}
+  let minCents, maxCents;
+  try {
+    minCents=Bank.amount($('sm-min').value.trim() || '1.00', Number.MAX_SAFE_INTEGER);
+    maxCents=Bank.amount($('sm-max').value.trim() || '100000.00', Number.MAX_SAFE_INTEGER);
+    if(maxCents<minCents) throw new Error('Maximum investment must be at least the minimum.');
+  } catch(e) { flash('stock-modal-alert',e.message,'danger'); return; }
   const payload={
     symbol,name,
     sector:$('sm-sector').value.trim(),
@@ -894,8 +900,8 @@ $('sm-save-btn').onclick=async function(){
     change_pct:parseFloat($('sm-change').value)||0,
     profit_pct:parseFloat($('sm-profit').value)||5,
     duration_hours:parseInt($('sm-duration').value)||24,
-    min_amount_cents:Math.round(parseFloat($('sm-min').value)*100)||100,
-    max_amount_cents:Math.round(parseFloat($('sm-max').value)*100)||10000000,
+    min_amount_cents:minCents,
+    max_amount_cents:maxCents,
     status:parseInt($('sm-status').value),
     featured:parseInt($('sm-featured').value),
   };

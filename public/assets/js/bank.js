@@ -12,12 +12,14 @@ window.Bank = {
   },
   escape(value) { const node = document.createElement('span'); node.textContent = String(value ?? ''); return node.innerHTML; },
   money(cents) { return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100); },
-  amount(value) {
-    if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(value)) throw new Error('Enter an amount with at most two decimal places.');
+  amount(value, maxCents = 10000000) {
+    if (typeof value !== 'string' || value.length > 32 || !/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(value)) throw new Error('Enter an amount with at most two decimal places.');
     const [whole, fraction=''] = value.split('.');
-    const cents = Number(whole)*100 + Number(fraction.padEnd(2,'0'));
-    if (!Number.isSafeInteger(cents) || cents<1 || cents>10000000) throw new Error('Enter an amount between 0.01 and 100000.00.');
-    return cents;
+    const exact = BigInt(whole)*100n + BigInt(fraction.padEnd(2,'0'));
+    if (exact < 1n) throw new Error('Enter an amount of at least 0.01.');
+    if (exact > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Amount exceeds the supported currency range.');
+    if (exact > BigInt(maxCents)) throw new Error('Maximum amount is ' + this.money(maxCents) + '.');
+    return Number(exact);
   },
   pending(userId, kind) {
     const storageKey = 'school-bank:' + userId + ':' + kind;

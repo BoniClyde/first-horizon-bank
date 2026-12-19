@@ -36,10 +36,17 @@ const TITLE_CLOSE = "</title>";
 const headerBeforeTitle = headerTemplate.substring(0, headerTemplate.indexOf(TITLE_CLOSE));
 const headerAfterTitle = headerTemplate.substring(headerTemplate.indexOf(TITLE_CLOSE) + TITLE_CLOSE.length);
 
+const dashboardPartials: Record<string, string> = {
+  DASHBOARD_SIDEBAR: findFile("partials/dashboard-sidebar.html") ?? "",
+  DASHBOARD_MOBILE_HEADER: findFile("partials/dashboard-mobile-header.html") ?? "",
+  DASHBOARD_TABS: findFile("partials/dashboard-tabs.html") ?? "",
+};
+
 /** Pages with their own full HTML (dashboard, login, admin) — served as-is */
 function resolvePage(rel: string): string {
   const html = findFile(rel);
-  return html ? applyTokens(html) : "";
+  return html ? applyTokens(html.replace(/<!-- (DASHBOARD_[A-Z_]+) -->/g,
+    (marker, key) => dashboardPartials[key] ?? marker)) : "";
 }
 
 /**

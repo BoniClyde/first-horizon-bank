@@ -34,6 +34,12 @@ if (!routes.length) throw new Error('No client routes found in pages.server.ts')
 const headerTemplate = await readFile('app/template-header.html', 'utf8').catch(() => '');
 const footerTemplate = await readFile('app/template-footer.html', 'utf8').catch(() => '');
 
+const dashboardPartials = Object.fromEntries(await Promise.all([
+  ['DASHBOARD_SIDEBAR', 'dashboard-sidebar.html'],
+  ['DASHBOARD_MOBILE_HEADER', 'dashboard-mobile-header.html'],
+  ['DASHBOARD_TABS', 'dashboard-tabs.html'],
+].map(async ([key, file]) => [key, await readFile(resolve('app/partials', file), 'utf8')])));
+
 const TITLE_CLOSE = '</title>';
 const headerBeforeTitle = headerTemplate.substring(0, headerTemplate.indexOf(TITLE_CLOSE));
 const headerAfterTitle  = headerTemplate.substring(headerTemplate.indexOf(TITLE_CLOSE) + TITLE_CLOSE.length);
@@ -85,7 +91,9 @@ for (const [, route, file] of routes) {
     }
   } else {
     // Dashboard, login, admin — copy as-is
-    await writeFile(target, await readFile(resolve('app', file), 'utf8'));
+    const html = await readFile(resolve('app', file), 'utf8');
+    await writeFile(target, html.replace(/<!-- (DASHBOARD_[A-Z_]+) -->/g,
+      (marker, key) => dashboardPartials[key] ?? marker));
   }
   count++;
 }

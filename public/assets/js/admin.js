@@ -1,11 +1,11 @@
-﻿(async function(){
+(async function(){
   const $=id=>document.getElementById(id);
   let pending, draft, accountOffset=null, historyOffset=null, search='';
   const status=text=>$('status').textContent=text;
   function row(values) { const tr=document.createElement('tr'); values.forEach(value=>{const td=document.createElement('td'); if(value instanceof Node) td.append(value); else td.textContent=value; tr.append(td);});return tr; }
   function review(item) {
     $('fund-fields').disabled=true; $('fund-review').hidden=false;
-    $('fund-summary').textContent='Recipient: '+item.body.recipientAccount+'\nAmount: '+Bank.money(Bank.amount(item.body.amount))+'\nMemo: '+(item.body.memo || 'None');
+    $('fund-summary').textContent='Recipient: '+item.body.recipientAccount+'\nAmount: '+Bank.money(Bank.amount(item.body.amount, Number.MAX_SAFE_INTEGER))+'\nMemo: '+(item.body.memo || 'None');
     $('fund-edit').disabled=!!pending.get();
   }
   async function accounts(offset=0){
@@ -43,7 +43,7 @@
     $('fund-form').onsubmit=e=>{
       e.preventDefault();$('fund-status').textContent='';
       try {
-        Bank.amount($('amount').value.trim());
+        Bank.amount($('amount').value.trim(), Number.MAX_SAFE_INTEGER);
         draft={recipientAccount:$('recipient').value.trim().toUpperCase(),amount:$('amount').value.trim(),memo:$('memo').value.trim()};
         if(!/^FHB\d{7}$/.test(draft.recipientAccount)) throw Error('Enter a valid account number (FHB followed by 7 digits).');
         review({body:draft});

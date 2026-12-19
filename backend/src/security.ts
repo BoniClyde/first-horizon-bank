@@ -1,4 +1,4 @@
-﻿import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
+import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export const token = () => randomBytes(32).toString('hex');
@@ -17,10 +17,10 @@ export async function verifyPassword(password: string, stored: string) {
   const decoded = Buffer.from(expected, 'hex');
   return actual.length === decoded.length && timingSafeEqual(actual, decoded);
 }
-export function amountCents(value: unknown) {
-  if (typeof value !== 'string' || !/^(0|[1-9]\d{0,5})(\.\d{1,2})?$/.test(value)) return null;
+export function amountCents(value: unknown, maxCents = 10000000) {
+  if (typeof value !== 'string' || value.length > 32 || !/^(0|[1-9]\d*)(\.\d{1,2})?$/.test(value)) return null;
   const [whole, decimals = ''] = value.split('.');
-  const cents = Number(whole) * 100 + Number(decimals.padEnd(2, '0'));
-  return cents > 0 && cents <= 10000000 ? cents : null;
+  const exact = BigInt(whole) * 100n + BigInt(decimals.padEnd(2, '0'));
+  if (exact < 1n || exact > BigInt(Number.MAX_SAFE_INTEGER) || exact > BigInt(maxCents)) return null;
+  return Number(exact);
 }
-
