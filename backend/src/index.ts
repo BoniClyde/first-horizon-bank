@@ -38,10 +38,6 @@ async function sendEmail(env: Env, to: string, subject: string, html: string): P
     });
   } catch { /* best-effort */ }
 }
-type RecordValue = Record<string, unknown>;
-const COOKIE = '__Host-school_session';
-const SESSION_SECONDS = 60 * 60 * 8;
-const now = () => Math.floor(Date.now() / 1000);
 class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
