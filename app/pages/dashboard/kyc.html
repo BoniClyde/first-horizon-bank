@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identity Verification | First Horizon Bank</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font:14px/1.5 "Source Sans Pro","Segoe UI",system-ui,sans-serif;
+  color:#14181d;
+  background-image:url(/assets/img/backgrounds/olb-bg.svg);
+  background-color:#1565c0;
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  min-height:100vh;
+}
+.page{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px 16px 48px}
+.card{background:#fff;border-radius:4px;padding:36px 44px 32px;width:100%;max-width:520px;box-shadow:0 2px 24px rgba(0,0,0,.22)}
+.logo{text-align:center;margin-bottom:20px}
+.logo img{height:56px;width:auto;object-fit:contain}
+
+/* steps */
+.step{display:none}.step.active{display:block}
+
+/* status screens */
+.status-icon{text-align:center;margin-bottom:16px}
+.status-icon svg{width:56px;height:56px}
+.status-title{font-size:20px;font-weight:700;text-align:center;margin-bottom:8px}
+.status-sub{font-size:13px;color:#6b7280;text-align:center;line-height:1.6;margin-bottom:20px}
+
+/* step labels */
+.step-label{font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+h2{font-size:17px;font-weight:700;margin-bottom:6px}
+.desc{font-size:13px;color:#6b7280;margin-bottom:22px;line-height:1.5}
+
+/* upload zones */
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.upload-zone{border:2px dashed #d1d5db;border-radius:8px;padding:16px 10px;text-align:center;cursor:pointer;transition:border-color .15s;position:relative}
+.upload-zone:hover,.upload-zone.has-file{border-color:#0e4d90;background:#f0f7ff}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-zone svg{width:28px;height:28px;stroke:#9ca3af;margin-bottom:6px}
+.upload-zone.has-file svg{stroke:#0e4d90}
+.upload-zone .zone-label{font-size:12px;font-weight:600;color:#6b7280;margin-bottom:2px}
+.upload-zone.has-file .zone-label{color:#0e4d90}
+.upload-zone .zone-sub{font-size:11px;color:#9ca3af}
+.upload-zone .zone-name{font-size:11px;color:#0e4d90;font-weight:600;margin-top:4px;word-break:break-all}
+.upload-full{grid-column:1/-1}
+
+.preview-strip{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.preview-strip img{width:80px;height:60px;object-fit:cover;border-radius:4px;border:1px solid #e3e5e8}
+
+/* id type select */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;margin-bottom:5px}
+.field select{width:100%;height:44px;border:1.5px solid #d1d5db;border-radius:6px;padding:0 12px;font:inherit;font-size:14px;color:#14181d;background:#fff}
+.field select:focus{outline:none;border-color:#0e4d90}
+
+/* progress dots */
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:24px}
+.dot{width:8px;height:8px;border-radius:50%;background:#e3e5e8;transition:background .2s}
+.dot.active{background:#0e4d90}.dot.done{background:#15803d}
+
+/* btn */
+.btn{width:100%;height:46px;border:0;border-radius:6px;background:#0e4d90;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:4px}
+.btn:hover{background:#1a5fa8}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-ghost{background:#f4f5f6;color:#14181d;border:1.5px solid #e3e5e8;margin-top:8px}
+.btn-ghost:hover{background:#e8f0f9;border-color:#0e4d90}
+
+.msg{font-size:13px;text-align:center;min-height:18px;margin-top:8px;color:#c62828}
+.msg.ok{color:#15803d}
+
+/* spinner */
+.spinner{width:40px;height:40px;border:4px solid #e3e5e8;border-top-color:#0e4d90;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.foot{text-align:center;border-top:1px solid #e3e5e8;margin-top:20px;padding-top:16px;font-size:13px;color:#6b7280}
+.foot a{color:#0e4d90;font-weight:600;text-decoration:none}
+.legal{margin-top:16px;font-size:11px;color:rgba(255,255,255,.65);text-align:center;max-width:520px}
+.legal a{color:rgba(255,255,255,.8)}
+
+@media(max-width:480px){
+  .card{padding:24px 18px 20px}
+  .uploads{grid-template-columns:1fr}
+  .upload-full{grid-column:1}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="card">
+    <div class="logo"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank"></div>
+
+    <!-- dots -->
+    <div class="dots">
+      <div class="dot active" id="dot1"></div>
+      <div class="dot" id="dot2"></div>
+      <div class="dot" id="dot3"></div>
+    </div>
+
+    <!-- ── Screen: loading ── -->
+    <div class="step active" id="screen-loading">
+      <div class="spinner"></div>
+      <p style="text-align:center;color:#6b7280">Checking your status…</p>
+    </div>
+
+    <!-- ── Screen: pending (already submitted) ── -->
+    <div class="step" id="screen-pending">
+      <div class="status-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="27" stroke="#d97706" stroke-width="2" fill="#fffbeb"/>
+          <path d="M28 18v12M28 34h.01" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="status-title">Verification in progress</div>
+      <div class="status-sub">Your documents have been submitted and are being reviewed by our team. This typically takes 1–2 business days. We'll notify you by email once a decision has been made.</div>
+      <button class="btn btn-ghost" onclick="window.location.href='/login'">Back to sign in</button>
+    </div>
+
+    <!-- ── Screen: rejected ── -->
+    <div class="step" id="screen-rejected">
+      <div class="status-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="27" stroke="#c62828" stroke-width="2" fill="#fef2f2"/>
+          <path d="M20 20l16 16M36 20L20 36" stroke="#c62828" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="status-title">Verification unsuccessful</div>
+      <div class="status-sub" id="rejected-reason">Your documents could not be verified. Please resubmit with clearer images.</div>
+      <button class="btn" id="btn-resubmit">Resubmit documents</button>
+    </div>
+
+    <!-- ── Screen: approved ── -->
+    <div class="step" id="screen-approved">
+      <div class="status-icon">
+        <svg viewBox="0 0 56 56" fill="none">
+          <circle cx="28" cy="28" r="27" stroke="#15803d" stroke-width="2" fill="#f0fdf4"/>
+          <polyline points="18,28 25,35 38,21" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="status-title">Identity verified!</div>
+      <div class="status-sub">Your account is ready. Check your email for your account number and details.</div>
+      <button class="btn" onclick="window.location.href='/dashboard'">Go to dashboard</button>
+    </div>
+
+    <!-- ── Step 1: ID type + upload ── -->
+    <div class="step" id="step-upload">
+      <div class="step-label">Step 1 of 2</div>
+      <h2>Upload your ID</h2>
+      <p class="desc">Please provide a clear photo of your government-issued ID. Make sure all details are visible and the image is not blurry.</p>
+
+      <div class="field">
+        <label>Document type</label>
+        <select id="id-type">
+          <option value="government_id">Government ID</option>
+          <option value="drivers_license">Driver's License</option>
+          <option value="passport">Passport</option>
+        </select>
+      </div>
+
+      <div class="uploads">
+        <div class="upload-zone" id="zone-front">
+          <input type="file" id="file-front" accept="image/*" capture="environment">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+          <div class="zone-label">Front of ID</div>
+          <div class="zone-sub">Tap to upload or take photo</div>
+          <div class="zone-name" id="fname-front"></div>
+        </div>
+        <div class="upload-zone" id="zone-back">
+          <input type="file" id="file-back" accept="image/*" capture="environment">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+          <div class="zone-label">Back of ID</div>
+          <div class="zone-sub">Tap to upload or take photo</div>
+          <div class="zone-name" id="fname-back"></div>
+        </div>
+      </div>
+
+      <button class="btn" id="btn-step1">Continue</button>
+      <p class="msg" id="msg1"></p>
+    </div>
+
+    <!-- ── Step 2: Selfie ── -->
+    <div class="step" id="step-selfie">
+      <div class="step-label">Step 2 of 2</div>
+      <h2>Take a selfie</h2>
+      <p class="desc">Hold your ID next to your face and take a clear selfie. This confirms you are the person on the ID.</p>
+
+      <div class="uploads">
+        <div class="upload-zone upload-full" id="zone-selfie">
+          <input type="file" id="file-selfie" accept="image/*" capture="user">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <div class="zone-label">Selfie with ID</div>
+          <div class="zone-sub">Tap to take a photo</div>
+          <div class="zone-name" id="fname-selfie"></div>
+        </div>
+      </div>
+
+      <button class="btn" id="btn-submit">Submit for verification</button>
+      <button class="btn btn-ghost" id="btn-back">Back</button>
+      <p class="msg" id="msg2"></p>
+    </div>
+
+    <p class="foot">Wrong account? <a href="/login" id="logout-link">Sign out</a></p>
+  </div>
+
+  <p class="legal">
+    &copy; <span id="yr"></span> First Horizon Bank &nbsp;&middot;&nbsp;
+    <a href="/assets/files/FYFn1Eb5/Privacy%20Notice.pdf" target="_blank">Privacy</a> &nbsp;&middot;&nbsp;
+    Member FDIC
+  </p>
+</div>
+
+<script src="/assets/js/bank.js"></script>
+<script>
+(function(){
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  var b64Front, b64Back, b64Selfie;
+
+  // ── Dots ─────────────────────────────────────────────────────────────────
+  function setDots(n) {
+    ['dot1','dot2','dot3'].forEach(function(id, i) {
+      var d = document.getElementById(id);
+      d.className = 'dot' + (i+1===n ? ' active' : i+1<n ? ' done' : '');
+    });
+  }
+
+  function showScreen(id) {
+    var screens = ['screen-loading','screen-pending','screen-rejected','screen-approved','step-upload','step-selfie'];
+    screens.forEach(function(s){ document.getElementById(s).classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ── Check status on load ─────────────────────────────────────────────────
+  async function checkStatus() {
+    try {
+      var me = await Bank.api('/auth/me');
+      var status = me.user.kyc_status;
+
+      if (status === 'approved') { showScreen('screen-approved'); setDots(3); return; }
+      if (status === 'pending')  { showScreen('screen-pending');  setDots(2); return; }
+      if (status === 'rejected') {
+        var kyc = await Bank.api('/kyc/status');
+        var reason = kyc.latest && kyc.latest.rejection_reason;
+        if (reason) document.getElementById('rejected-reason').textContent = 'Reason: ' + reason + '. Please resubmit with clearer images.';
+        showScreen('screen-rejected'); setDots(1); return;
+      }
+      // none — show upload
+      showScreen('step-upload'); setDots(1);
+    } catch(err) {
+      if (err.status === 401) { window.location.href = '/login'; return; }
+      showScreen('step-upload'); setDots(1);
+    }
+  }
+  checkStatus();
+
+  // ── Resubmit after rejection ─────────────────────────────────────────────
+  document.getElementById('btn-resubmit').addEventListener('click', function(){
+    showScreen('step-upload'); setDots(1);
+  });
+
+  // ── File → base64 ────────────────────────────────────────────────────────
+  function readFile(file) {
+    return new Promise(function(resolve, reject) {
+      var r = new FileReader();
+      r.onload = function(e) { resolve(e.target.result); };
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function wireZone(inputId, zoneId, nameId, onLoad) {
+    document.getElementById(inputId).addEventListener('change', async function() {
+      var file = this.files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { alert('File must be under 4MB.'); this.value=''; return; }
+      var b64 = await readFile(file);
+      document.getElementById(zoneId).classList.add('has-file');
+      document.getElementById(nameId).textContent = file.name;
+      onLoad(b64);
+    });
+  }
+
+  wireZone('file-front',  'zone-front',  'fname-front',  function(b){ b64Front  = b; });
+  wireZone('file-back',   'zone-back',   'fname-back',   function(b){ b64Back   = b; });
+  wireZone('file-selfie', 'zone-selfie', 'fname-selfie', function(b){ b64Selfie = b; });
+
+  // ── Step 1 → Step 2 ──────────────────────────────────────────────────────
+  document.getElementById('btn-step1').addEventListener('click', function(){
+    var msg = document.getElementById('msg1');
+    if (!b64Front) { msg.textContent = 'Please upload the front of your ID.'; return; }
+    if (!b64Back)  { msg.textContent = 'Please upload the back of your ID.'; return; }
+    msg.textContent = '';
+    showScreen('step-selfie'); setDots(2);
+  });
+
+  document.getElementById('btn-back').addEventListener('click', function(){
+    showScreen('step-upload'); setDots(1);
+  });
+
+  // ── Submit ───────────────────────────────────────────────────────────────
+  document.getElementById('btn-submit').addEventListener('click', async function(){
+    var btn = this;
+    var msg = document.getElementById('msg2');
+    if (!b64Selfie) { msg.textContent = 'Please take a selfie with your ID.'; return; }
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    msg.textContent = '';
+    try {
+      await Bank.api('/kyc/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idFront: b64Front,
+          idBack:  b64Back,
+          selfie:  b64Selfie,
+          idType:  document.getElementById('id-type').value
+        })
+      });
+      showScreen('screen-pending'); setDots(3);
+    } catch(err) {
+      msg.textContent = err.message || 'Submission failed. Please try again.';
+      btn.disabled = false; btn.textContent = 'Submit for verification';
+    }
+  });
+
+  // ── Logout link ──────────────────────────────────────────────────────────
+  document.getElementById('logout-link').addEventListener('click', async function(e){
+    e.preventDefault();
+    try { await Bank.api('/auth/logout', { method: 'POST' }); } catch(err) {}
+    window.location.href = '/login';
+  });
+})();
+</script>
+</body>
+</html>

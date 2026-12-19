@@ -104,6 +104,7 @@ export const pages: Record<string, string> = {
 
   // ── Dashboard pages (self-contained app shell)
   "/dashboard": resolvePage("pages/dashboard/index.html"),
+  "/dashboard/kyc": resolvePage("pages/dashboard/kyc.html"),
   "/dashboard/transfer": resolvePage("pages/dashboard/transfer.html"),
   "/dashboard/transactions": resolvePage("pages/dashboard/transactions.html"),
   "/dashboard/notifications": resolvePage("pages/dashboard/notifications.html"),

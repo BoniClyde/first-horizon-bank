@@ -185,7 +185,9 @@
       var res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({userId:userId,password:password})});
       var data=await res.json();
       if(!res.ok){msg.textContent=data.error&&data.error.message?data.error.message:'Incorrect User ID or password.';btn.disabled=false;btn.value='Login';return;}
-      window.location.href='/dashboard';
+      var kycStatus=data.user&&data.user.kyc_status;
+      if(kycStatus==='none'||kycStatus==='pending'||kycStatus==='rejected'){window.location.href='/dashboard/kyc';}
+      else{window.location.href='/dashboard';}
     }catch(ex){msg.textContent='Network error. Check your connection.';btn.disabled=false;btn.value='Login';}
   });
 })();

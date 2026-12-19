@@ -14,7 +14,7 @@ function generateCardExpiry(): string {
 const ROUTING_NUMBER = '041200100';
 
 interface Env { DB: D1Database; APP_ORIGIN: string }
-interface User { id: string; email: string; name: string; role: string; user_id?: string | null; created_at?: string }
+interface User { id: string; email: string; name: string; role: string; user_id?: string | null; created_at?: string; kyc_status?: string }
 type RecordValue = Record<string, unknown>;
 const COOKIE = '__Host-school_session';
 const SESSION_SECONDS = 60 * 60 * 8;
@@ -74,7 +74,7 @@ async function userFor(request: Request, env: Env): Promise<User> {
   const value = sessionToken(request);
   if (!value || !/^[a-f0-9]{64}$/.test(value)) return fail(401, 'UNAUTHENTICATED', 'Please sign in.');
   const user = await env.DB.prepare(
-    'SELECT u.id,u.email,u.name,u.role,u.user_id,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?'
+    'SELECT u.id,u.email,u.name,u.role,u.user_id,u.created_at,u.kyc_status FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?'
   ).bind(digest(value), now()).first<User>();
   return user ?? fail(401, 'UNAUTHENTICATED', 'Please sign in.');
 }
@@ -101,61 +101,28 @@ async function auth(request: Request, env: Env, path: string) {
     await rate(env, 'auth-email:' + email, 10, 900);
     const name = string(input.name, 'Name', 1, 80);
 
-    // ── KYC fields ──────────────────────────────────────────────────────────
-    // SSN: accept 9 digits (with or without dashes), extract last 4, store hashed
-    const ssnRaw = typeof input.ssn === 'string' ? input.ssn.replace(/\D/g, '') : '';
-    if (!/^\d{9}$/.test(ssnRaw)) fail(422, 'INVALID_INPUT', 'Enter a valid 9-digit Social Security number.');
-    // Basic SSN sanity: no all-zeros segment, no 666/900-999 area
-    const ssnArea = parseInt(ssnRaw.slice(0, 3), 10);
-    if (ssnArea === 0 || ssnArea === 666 || ssnArea >= 900) fail(422, 'INVALID_INPUT', 'Social Security number is invalid.');
-    if (ssnRaw.slice(3, 5) === '00' || ssnRaw.slice(5) === '0000') fail(422, 'INVALID_INPUT', 'Social Security number is invalid.');
-    const ssnLast4Hash = digest(ssnRaw); // store hash, never raw SSN
-
-    // Date of birth: must be 18+, not older than 120
-    const dobStr = typeof input.dateOfBirth === 'string' ? input.dateOfBirth.trim() : '';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) fail(422, 'INVALID_INPUT', 'Date of birth must be in YYYY-MM-DD format.');
-    const dob = new Date(dobStr);
-    if (isNaN(dob.getTime())) fail(422, 'INVALID_INPUT', 'Date of birth is invalid.');
-    const ageMs = Date.now() - dob.getTime();
-    const ageYears = ageMs / (365.25 * 24 * 60 * 60 * 1000);
-    if (ageYears < 18) fail(422, 'KYC_UNDERAGE', 'You must be at least 18 years old to enroll.');
-    if (ageYears > 120) fail(422, 'INVALID_INPUT', 'Date of birth is invalid.');
-
-    // Phone: 10 digits minimum after stripping non-digits
-    const phoneRaw = typeof input.phone === 'string' ? input.phone.replace(/\D/g, '') : '';
-    if (phoneRaw.length < 10 || phoneRaw.length > 15) fail(422, 'INVALID_INPUT', 'Enter a valid phone number.');
-
-    // ── Credentials ─────────────────────────────────────────────────────────
     let userId: string | null = null;
     if (input.userId !== undefined) {
       userId = string(input.userId, 'User ID', 3, 40);
       if (!/^[a-zA-Z0-9._-]{3,40}$/.test(userId)) fail(422, 'INVALID_INPUT', 'User ID may only contain letters, numbers, dots, hyphens, and underscores (3–40 characters).');
     }
 
-    // Password strength: require at least 1 uppercase, 1 number, 1 special char
+    // Password strength
     const pw = input.password as string;
     if (!/[A-Z]/.test(pw)) fail(422, 'WEAK_PASSWORD', 'Password must contain at least one uppercase letter.');
     if (!/[0-9]/.test(pw)) fail(422, 'WEAK_PASSWORD', 'Password must contain at least one number.');
     if (!/[^a-zA-Z0-9]/.test(pw)) fail(422, 'WEAK_PASSWORD', 'Password must contain at least one special character.');
-
-    // Block common passwords
-    const commonPasswords = ['Password1!', 'Password123!', 'Welcome1!', 'Qwerty123!', 'Admin1234!', 'Letmein1!', 'Monkey123!', 'Dragon123!', 'Master1!', 'Sunshine1!'];
+    const commonPasswords = ['Password1!', 'Password123!', 'Welcome1!', 'Qwerty123!', 'Admin1234!', 'Letmein1!', 'Monkey123!', 'Dragon123!'];
     if (commonPasswords.some(c => c.toLowerCase() === pw.toLowerCase())) fail(422, 'WEAK_PASSWORD', 'This password is too common. Choose a stronger one.');
 
-    const user: User = { id: crypto.randomUUID(), email, name, role: 'customer' };
+    const user: User = { id: crypto.randomUUID(), email, name, role: 'customer', kyc_status: 'none' };
     const hash = await hashPassword(pw);
-    const accountId = crypto.randomUUID();
-    const kycSubmittedAt = new Date().toISOString();
-
     try {
       await env.DB.batch([
-        env.DB.prepare(
-          'INSERT INTO users(id,email,name,password_hash,user_id,phone,date_of_birth,ssn_last4_hash,kyc_status,kyc_submitted_at) VALUES(?,?,?,?,?,?,?,?,?,?)'
-        ).bind(user.id, email, name, hash, userId, phoneRaw, dobStr, ssnLast4Hash, 'approved', kycSubmittedAt),
-        env.DB.prepare("INSERT INTO accounts(id,user_id,number,routing_number,card_expiry,kind) VALUES(?,?,?,?,?,'customer')")
-          .bind(accountId, user.id, generateAccountNumber(), ROUTING_NUMBER, generateCardExpiry()),
+        // No account created yet — only after KYC approval
+        env.DB.prepare('INSERT INTO users(id,email,name,password_hash,user_id,kyc_status) VALUES(?,?,?,?,?,?)')
+          .bind(user.id, email, name, hash, userId, 'none'),
         env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'registered',?)").bind(user.id, user.id),
-        env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'kyc_approved',?)").bind(user.id, user.id),
       ]);
     } catch (error) {
       const msg = String(error);
@@ -296,6 +263,111 @@ async function route(request: Request, env: Env) {
 
   const user = await userFor(request, env);
   if (path.startsWith('/api/admin/') && user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
+
+  // ── KYC: submit documents ───────────────────────────────────────────────
+  if (method === 'POST' && path === '/api/kyc/submit') {
+    if (user.kyc_status === 'approved') fail(409, 'ALREADY_APPROVED', 'Your identity has already been verified.');
+    const idFront = string(input.idFront, 'ID front', 10, 5_000_000);
+    const idBack = string(input.idBack, 'ID back', 10, 5_000_000);
+    const selfie = string(input.selfie, 'Selfie', 10, 5_000_000);
+    const idType = typeof input.idType === 'string' ? input.idType : 'government_id';
+    if (!['government_id', 'passport', 'drivers_license'].includes(idType)) fail(422, 'INVALID_INPUT', 'Invalid ID type.');
+    // Cancel any previous pending submission
+    await env.DB.prepare("UPDATE kyc_submissions SET status='rejected',rejection_reason='Superseded by new submission' WHERE user_id=? AND status='pending'").bind(user.id).run();
+    const subId = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO kyc_submissions(id,user_id,id_front_b64,id_back_b64,selfie_b64,id_type) VALUES(?,?,?,?,?,?)').bind(subId, user.id, idFront, idBack, selfie, idType),
+      env.DB.prepare("UPDATE users SET kyc_status='pending',kyc_submitted_at=? WHERE id=?").bind(new Date().toISOString(), user.id),
+      env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'kyc_submitted',?)").bind(user.id, subId),
+    ]);
+    return json({ submissionId: subId, status: 'pending' });
+  }
+
+  // ── KYC: check status ───────────────────────────────────────────────────
+  if (method === 'GET' && path === '/api/kyc/status') {
+    const row = await env.DB.prepare("SELECT status,rejection_reason,submitted_at,reviewed_at FROM kyc_submissions WHERE user_id=? ORDER BY submitted_at DESC LIMIT 1").bind(user.id).first<{ status: string; rejection_reason: string | null; submitted_at: string; reviewed_at: string | null }>();
+    return json({ kyc_status: user.kyc_status, latest: row || null });
+  }
+
+  // ── Admin: list KYC submissions ─────────────────────────────────────────
+  if (method === 'GET' && path === '/api/admin/kyc') {
+    if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
+    const status = new URL(request.url).searchParams.get('status') || 'pending';
+    const rows = await env.DB.prepare(
+      "SELECT k.id,k.user_id,k.id_type,k.status,k.rejection_reason,k.submitted_at,k.reviewed_at,u.name,u.email,u.user_id as user_uid FROM kyc_submissions k JOIN users u ON u.id=k.user_id WHERE k.status=? ORDER BY k.submitted_at ASC LIMIT 50"
+    ).bind(status).all();
+    return json({ submissions: rows.results });
+  }
+
+  // ── Admin: get KYC submission images ───────────────────────────────────
+  const kycImgMatch = path.match(/^\/api\/admin\/kyc\/([^/]+)\/images$/);
+  if (method === 'GET' && kycImgMatch) {
+    if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
+    const row = await env.DB.prepare('SELECT id_front_b64,id_back_b64,selfie_b64,id_type FROM kyc_submissions WHERE id=?').bind(kycImgMatch[1]).first();
+    if (!row) fail(404, 'NOT_FOUND', 'Submission not found.');
+    return json(row);
+  }
+
+  // ── Admin: approve KYC ─────────────────────────────────────────────────
+  const kycApproveMatch = path.match(/^\/api\/admin\/kyc\/([^/]+)\/approve$/);
+  if (method === 'POST' && kycApproveMatch) {
+    if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
+    const sub = await env.DB.prepare('SELECT id,user_id,status FROM kyc_submissions WHERE id=?').bind(kycApproveMatch[1]).first<{ id: string; user_id: string; status: string }>();
+    if (!sub) fail(404, 'NOT_FOUND', 'Submission not found.');
+    if (sub!.status === 'approved') fail(409, 'ALREADY_APPROVED', 'Already approved.');
+    // Check if user already has an account
+    const existing = await env.DB.prepare("SELECT id FROM accounts WHERE user_id=? AND kind='customer'").bind(sub!.user_id).first();
+    const accountId = crypto.randomUUID();
+    const accountNumber = generateAccountNumber();
+    const now2 = new Date().toISOString();
+    const batches: ReturnType<D1Database['prepare']>[] = [
+      env.DB.prepare("UPDATE kyc_submissions SET status='approved',reviewed_at=?,reviewed_by=? WHERE id=?").bind(now2, user.id, sub!.id),
+      env.DB.prepare("UPDATE users SET kyc_status='approved' WHERE id=?").bind(sub!.user_id),
+      env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'kyc_approved',?)").bind(user.id, sub!.user_id),
+    ];
+    if (!existing) {
+      batches.push(
+        env.DB.prepare("INSERT INTO accounts(id,user_id,number,routing_number,card_expiry,kind) VALUES(?,?,?,?,?,'customer')").bind(accountId, sub!.user_id, accountNumber, ROUTING_NUMBER, generateCardExpiry())
+      );
+      // Log email notification
+      const targetUser = await env.DB.prepare('SELECT name,email FROM users WHERE id=?').bind(sub!.user_id).first<{ name: string; email: string }>();
+      if (targetUser) {
+        batches.push(
+          env.DB.prepare("INSERT INTO email_notifications(id,user_id,subject,body,type) VALUES(?,?,?,?,?)").bind(
+            crypto.randomUUID(), sub!.user_id,
+            'Your First Horizon Bank account is ready',
+            `Dear ${targetUser.name},\n\nCongratulations! Your identity has been verified and your account has been created.\n\nAccount Number: ${accountNumber}\nRouting Number: ${ROUTING_NUMBER}\n\nYou can now log in and access your dashboard.\n\nWelcome to First Horizon Bank!`,
+            'kyc_approved'
+          )
+        );
+      }
+    }
+    await env.DB.batch(batches);
+    return json({ approved: true, accountNumber: existing ? null : accountNumber });
+  }
+
+  // ── Admin: reject KYC ─────────────────────────────────────────────────
+  const kycRejectMatch = path.match(/^\/api\/admin\/kyc\/([^/]+)\/reject$/);
+  if (method === 'POST' && kycRejectMatch) {
+    if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
+    const reason = string(input.reason, 'Reason', 1, 500);
+    const sub = await env.DB.prepare('SELECT id,user_id FROM kyc_submissions WHERE id=?').bind(kycRejectMatch[1]).first<{ id: string; user_id: string }>();
+    if (!sub) fail(404, 'NOT_FOUND', 'Submission not found.');
+    const now2 = new Date().toISOString();
+    const targetUser = await env.DB.prepare('SELECT name FROM users WHERE id=?').bind(sub!.user_id).first<{ name: string }>();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE kyc_submissions SET status='rejected',rejection_reason=?,reviewed_at=?,reviewed_by=? WHERE id=?").bind(reason, now2, user.id, sub!.id),
+      env.DB.prepare("UPDATE users SET kyc_status='rejected' WHERE id=?").bind(sub!.user_id),
+      env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'kyc_rejected',?)").bind(user.id, sub!.user_id),
+      env.DB.prepare("INSERT INTO email_notifications(id,user_id,subject,body,type) VALUES(?,?,?,?,?)").bind(
+        crypto.randomUUID(), sub!.user_id,
+        'Action required: Identity verification unsuccessful',
+        `Dear ${targetUser?.name || 'Applicant'},\n\nWe were unable to verify your identity for the following reason:\n\n${reason}\n\nPlease log in and resubmit your documents.\n\nFirst Horizon Bank`,
+        'kyc_rejected'
+      ),
+    ]);
+    return json({ rejected: true });
+  }
 
   if (method === 'GET' && ['/api/admin/accounts', '/api/admin/funding-history'].includes(path)) {
     const offset = Number(url.searchParams.get('offset') || 0);

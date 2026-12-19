@@ -188,7 +188,13 @@ html,body{height:100%;margin:0;overflow:hidden}
         msg.textContent = (data.error && data.error.message) ? data.error.message : 'Incorrect User ID or password.';
         btn.disabled = false; btn.value = 'Login'; return;
       }
-      window.location.href = '/dashboard';
+      // Gate: redirect to KYC if not approved
+      var kycStatus = data.user && data.user.kyc_status;
+      if (kycStatus === 'none' || kycStatus === 'pending' || kycStatus === 'rejected') {
+        window.location.href = '/dashboard/kyc';
+      } else {
+        window.location.href = '/dashboard';
+      }
     } catch(ex) {
       msg.textContent = 'Network error. Check your connection.';
       btn.disabled = false; btn.value = 'Login';

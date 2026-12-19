@@ -175,6 +175,8 @@ tr:hover td{background:#f8fafc}
     <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Overview</a>
   <a href="#" data-panel="users" onclick="switchPanel(this)">
     <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0114 0v1"/><circle cx="19" cy="7" r="3"/><path d="M22 21v-1a5 5 0 00-3-4.6"/></svg>Users</a>
+  <a href="#" data-panel="kyc" onclick="switchPanel(this)" id="nav-kyc">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h5M7 13h8M7 17h4"/></svg>KYC <span id="kyc-badge" style="display:none;background:#c62828;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:4px">0</span></a>
   <a href="#" data-panel="funding" onclick="switchPanel(this)">
     <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Funding</a>
   <a href="#" data-panel="stocks" onclick="switchPanel(this)">
@@ -237,6 +239,47 @@ tr:hover td{background:#f8fafc}
         <tbody id="users-tbody"></tbody>
       </table></div>
       <div class="load-more-wrap"><button class="btn btn-ghost btn-sm" id="users-more" style="display:none">Load more</button></div>
+    </div>
+  </div>
+
+  <!-- ══ KYC PANEL ══ -->
+  <div class="panel" id="panel-kyc">
+    <div class="box">
+      <div class="box-header">
+        <span class="box-title">KYC Submissions</span>
+        <div style="display:flex;gap:8px">
+          <select id="kyc-filter" style="font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:6px">
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="loadKyc()">Refresh</button>
+        </div>
+      </div>
+      <div id="kyc-list"><p style="color:var(--mute);text-align:center;padding:24px">Loading…</p></div>
+    </div>
+
+    <!-- Image viewer modal -->
+    <div id="kyc-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;overflow-y:auto;padding:20px">
+      <div style="background:#fff;border-radius:12px;max-width:700px;margin:0 auto;padding:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <strong id="kyc-modal-name" style="font-size:16px"></strong>
+          <button onclick="document.getElementById('kyc-modal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--mute)">&times;</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+          <div><div style="font-size:11px;font-weight:700;color:var(--mute);margin-bottom:4px">ID FRONT</div><img id="img-front" style="width:100%;border-radius:6px;border:1px solid var(--line)"></div>
+          <div><div style="font-size:11px;font-weight:700;color:var(--mute);margin-bottom:4px">ID BACK</div><img id="img-back" style="width:100%;border-radius:6px;border:1px solid var(--line)"></div>
+          <div><div style="font-size:11px;font-weight:700;color:var(--mute);margin-bottom:4px">SELFIE</div><img id="img-selfie" style="width:100%;border-radius:6px;border:1px solid var(--line)"></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <button class="btn btn-success btn-sm" id="kyc-approve-btn" style="flex:1">Approve</button>
+          <div style="flex:2;display:flex;gap:8px">
+            <input id="kyc-reject-reason" type="text" placeholder="Rejection reason" style="flex:1;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;font:inherit;font-size:13px">
+            <button class="btn btn-danger btn-sm" id="kyc-reject-btn">Reject</button>
+          </div>
+        </div>
+        <p id="kyc-modal-msg" style="font-size:12px;color:#c62828;margin-top:8px;min-height:16px"></p>
+      </div>
     </div>
   </div>
 
@@ -456,6 +499,7 @@ function switchPanel(el){
   if(name==='funding' && !$('history-tbody').children.length) loadHistory();
   if(name==='stocks' && !$('stocks-tbody').children.length) loadStocks();
   if(name==='trades' && !$('all-trades-tbody').children.length) loadAllTrades();
+  if(name==='kyc') loadKyc();
 }
 window.switchPanel=switchPanel;
 
@@ -464,6 +508,91 @@ $('admin-logout-btn').onclick=async()=>{
   try{await Bank.api('/auth/logout',{method:'POST'});}catch(e){}
   location.href='/login';
 };
+
+/* ══════════════════ KYC ══════════════════ */
+var currentKycSub = null;
+async function loadKyc(){
+  var status = document.getElementById('kyc-filter').value;
+  var list = document.getElementById('kyc-list');
+  list.innerHTML = '<p style="color:var(--mute);text-align:center;padding:24px">Loading…</p>';
+  try {
+    var data = await Bank.api('/admin/kyc?status='+status);
+    var subs = data.submissions || [];
+    // Update badge
+    if (status === 'pending') {
+      var badge = document.getElementById('kyc-badge');
+      badge.textContent = subs.length;
+      badge.style.display = subs.length > 0 ? 'inline' : 'none';
+    }
+    if (!subs.length) { list.innerHTML='<p style="color:var(--mute);text-align:center;padding:24px">No '+status+' submissions</p>'; return; }
+    list.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>User ID</th><th>ID Type</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>'
+      + subs.map(function(s){
+        var d = new Date(s.submitted_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+        var badge = s.status==='pending'?'badge-amber':s.status==='approved'?'badge-green':'badge-red';
+        return '<tr>'
+          +'<td><strong>'+esc(s.name)+'</strong></td>'
+          +'<td style="font-size:12px">'+esc(s.email)+'</td>'
+          +'<td style="font-family:monospace;font-size:12px">'+esc(s.user_uid||'—')+'</td>'
+          +'<td style="font-size:12px">'+esc(s.id_type.replace(/_/g,' '))+'</td>'
+          +'<td style="font-size:12px">'+d+'</td>'
+          +'<td><span class="badge '+badge+'">'+s.status+'</span></td>'
+          +'<td><button class="btn btn-ghost btn-sm" onclick="openKycModal(\''+s.id+'\',\''+esc(s.name)+'\')">Review</button></td>'
+          +'</tr>';
+      }).join('')
+      +'</tbody></table></div>';
+  } catch(err) {
+    list.innerHTML = '<p style="color:#c62828;text-align:center;padding:24px">'+err.message+'</p>';
+  }
+}
+document.getElementById('kyc-filter').addEventListener('change', loadKyc);
+
+async function openKycModal(subId, name) {
+  currentKycSub = subId;
+  document.getElementById('kyc-modal-name').textContent = name;
+  document.getElementById('kyc-modal-msg').textContent = '';
+  document.getElementById('kyc-approve-btn').disabled = false;
+  document.getElementById('kyc-approve-btn').textContent = 'Approve';
+  document.getElementById('kyc-reject-btn').disabled = false;
+  document.getElementById('kyc-reject-btn').textContent = 'Reject';
+  document.getElementById('kyc-reject-reason').value = '';
+  document.getElementById('img-front').src = '';
+  document.getElementById('img-back').src = '';
+  document.getElementById('img-selfie').src = '';
+  document.getElementById('kyc-modal').style.display = 'block';
+  try {
+    var imgs = await Bank.api('/admin/kyc/'+subId+'/images');
+    document.getElementById('img-front').src = imgs.id_front_b64;
+    document.getElementById('img-back').src = imgs.id_back_b64;
+    document.getElementById('img-selfie').src = imgs.selfie_b64;
+  } catch(err) {
+    document.getElementById('kyc-modal-msg').textContent = 'Could not load images: '+err.message;
+  }
+}
+
+document.getElementById('kyc-approve-btn').addEventListener('click', async function(){
+  if (!currentKycSub) return;
+  var btn = this; var msg = document.getElementById('kyc-modal-msg');
+  btn.disabled=true; btn.textContent='Approving…';
+  try {
+    var res = await Bank.api('/admin/kyc/'+currentKycSub+'/approve', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+    msg.textContent = 'Approved' + (res.accountNumber ? ' — Account: '+res.accountNumber : '');
+    msg.style.color = '#15803d';
+    setTimeout(function(){ document.getElementById('kyc-modal').style.display='none'; loadKyc(); }, 1500);
+  } catch(err) { msg.textContent=err.message; btn.disabled=false; btn.textContent='Approve'; }
+});
+
+document.getElementById('kyc-reject-btn').addEventListener('click', async function(){
+  if (!currentKycSub) return;
+  var reason = document.getElementById('kyc-reject-reason').value.trim();
+  if (!reason) { document.getElementById('kyc-modal-msg').textContent='Enter a rejection reason.'; return; }
+  var btn = this; var msg = document.getElementById('kyc-modal-msg');
+  btn.disabled=true; btn.textContent='Rejecting…';
+  try {
+    await Bank.api('/admin/kyc/'+currentKycSub+'/reject', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});
+    msg.textContent = 'Rejected.'; msg.style.color='#c62828';
+    setTimeout(function(){ document.getElementById('kyc-modal').style.display='none'; loadKyc(); }, 1500);
+  } catch(err) { msg.textContent=err.message; btn.disabled=false; btn.textContent='Reject'; }
+});
 
 /* ══════════════════ USERS ══════════════════ */
 let userOffset=null, userSearch='', editingUserId=null;
