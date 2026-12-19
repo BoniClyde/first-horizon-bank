@@ -24,11 +24,10 @@ h1{font-size:21px;font-weight:600} h2{font-size:15px;font-weight:700;margin-bott
 .mute{color:var(--mute);font-size:12px}
 .box{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
-.kpi{background:#fff;border-radius:12px;padding:16px 18px;border-left:4px solid var(--brand)}
-.kpi.red{border-color:#c62828} .kpi.green{border-color:#15803d} .kpi.amber{border-color:#d97706}
-.kpi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:6px}
-.kpi-val{font-size:26px;font-weight:600;color:var(--ink)}
-.kpi-sub{font-size:11px;color:var(--mute);margin-top:4px}
+.kpi{background:#fff;border-radius:12px;padding:18px 20px;border:1px solid var(--line)}
+.kpi-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:8px}
+.kpi-val{font-size:26px;font-weight:700;color:var(--ink);line-height:1}
+.kpi-sub{font-size:11px;color:var(--mute);margin-top:5px}
 /* Bar chart */
 .chart-wrap{display:flex;gap:8px;height:160px;align-items:flex-end;padding-bottom:24px;position:relative;overflow-x:auto}
 .chart-wrap::after{content:'';position:absolute;bottom:24px;left:0;right:0;height:1px;background:var(--line)}
@@ -149,10 +148,10 @@ td{padding:10px 10px;border-bottom:1px solid var(--line)}
 
     <!-- KPI row -->
     <div class="kpi-row">
-      <div class="kpi"><div class="kpi-label">Total Credits</div><div class="kpi-val" id="kpi-income">$0</div><div class="kpi-sub">Money received</div></div>
-      <div class="kpi red"><div class="kpi-label">Total Debits</div><div class="kpi-val" id="kpi-expenses">$0</div><div class="kpi-sub">Money sent</div></div>
-      <div class="kpi green"><div class="kpi-label">Net Flow</div><div class="kpi-val" id="kpi-net">$0</div><div class="kpi-sub">Credits minus debits</div></div>
-      <div class="kpi amber"><div class="kpi-label">Transactions</div><div class="kpi-val" id="kpi-count">0</div><div class="kpi-sub">Total recorded</div></div>
+      <div class="kpi"><div class="kpi-label">Total Credits</div><div class="kpi-val" id="kpi-income" style="color:#15803d">$0</div><div class="kpi-sub">Money received</div></div>
+      <div class="kpi"><div class="kpi-label">Total Debits</div><div class="kpi-val" id="kpi-expenses" style="color:#c62828">$0</div><div class="kpi-sub">Money sent</div></div>
+      <div class="kpi"><div class="kpi-label">Net Flow</div><div class="kpi-val" id="kpi-net">$0</div><div class="kpi-sub">Credits minus debits</div></div>
+      <div class="kpi"><div class="kpi-label">Transactions</div><div class="kpi-val" id="kpi-count">0</div><div class="kpi-sub">Total recorded</div></div>
     </div>
 
     <!-- Monthly bar chart -->
