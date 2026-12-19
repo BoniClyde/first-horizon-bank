@@ -226,7 +226,7 @@ async function transfer(request: Request, env: Env, user: User, funding: boolean
     if (senderAcct && !funding) {
       await env.DB.prepare('INSERT INTO email_notifications(id,user_id,subject,body,type,transfer_id) VALUES(?,?,?,?,?,?)')
         .bind(crypto.randomUUID(), user.id, `Transfer of ${fmtAmt} sent`,
-          `Dear ${senderAcct.name},\n\nA transfer of ${fmtAmt} from account ${senderAcct.number} to ${recipientAccount} has been processed.\n\nMemo: ${memo || 'None'}\nReference: ${id}\n\nFirst Horizon Bank`, 'transfer_sent', id).run();
+          `Dear ${senderAcct.name},\n\nA transfer of ${fmtAmt} from account ${senderAcct.number} to ${recipientAcct} has been processed.\n\nMemo: ${memo || 'None'}\nReference: ${id}\n\nFirst Horizon Bank`, 'transfer_sent', id).run();
     }
     if (recipientAcct) {
       await env.DB.prepare('INSERT INTO email_notifications(id,user_id,subject,body,type,transfer_id) VALUES(?,?,?,?,?,?)')
@@ -266,6 +266,7 @@ async function route(request: Request, env: Env) {
 
   // ── KYC: submit documents ───────────────────────────────────────────────
   if (method === 'POST' && path === '/api/kyc/submit') {
+    const input = await body(request);
     if (user.kyc_status === 'approved') fail(409, 'ALREADY_APPROVED', 'Your identity has already been verified.');
     const idFront = string(input.idFront, 'ID front', 10, 5_000_000);
     const idBack = string(input.idBack, 'ID back', 10, 5_000_000);
@@ -349,6 +350,7 @@ async function route(request: Request, env: Env) {
   // ── Admin: reject KYC ─────────────────────────────────────────────────
   const kycRejectMatch = path.match(/^\/api\/admin\/kyc\/([^/]+)\/reject$/);
   if (method === 'POST' && kycRejectMatch) {
+    const input = await body(request);
     if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
     const reason = string(input.reason, 'Reason', 1, 500);
     const sub = await env.DB.prepare('SELECT id,user_id FROM kyc_submissions WHERE id=?').bind(kycRejectMatch[1]).first<{ id: string; user_id: string }>();

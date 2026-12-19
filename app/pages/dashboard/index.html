@@ -18,7 +18,7 @@ aside a:hover,aside button.nav-btn:hover{background:var(--tint)}
 aside a.on{background:var(--brand);color:#fff}
 aside a.on svg{stroke:#fff}
 .foot{margin-top:auto}
-main{padding:20px 28px 28px;max-width:1280px;width:100%;margin-left:232px}
+main{padding:20px 28px 28px;max-width:1280px;width:calc(100% - 232px);margin-left:232px;min-width:0}
 
 header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px;position:relative}
 h1{font-size:21px;font-weight:600} h2{font-size:19px} .mute,small{color:var(--mute);font-size:12px} small{display:block}
@@ -36,7 +36,7 @@ h1{font-size:21px;font-weight:600} h2{font-size:19px} .mute,small{color:var(--mu
 .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:18px;align-items:start}
 .col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .box{background:#fff;border-radius:12px;padding:16px}
-.top{display:grid;grid-template-columns:1fr 1.9fr;gap:16px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px}
 .left{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .big{font-size:28px;font-weight:500;margin:10px 0 6px}
 .pill{font-size:11px;font-weight:700;border-radius:4px;padding:2px 7px;background:var(--tint);color:var(--brand)} .pill.bad{background:#fdecec;color:#c62828}
@@ -44,12 +44,13 @@ h1{font-size:21px;font-weight:600} h2{font-size:19px} .mute,small{color:var(--mu
 .card::after{content:"";position:absolute;top:0;bottom:0;right:0;width:26%;background:#ffffff14}
 .card div{display:flex;justify-content:space-between;position:relative;z-index:1}
 .num{font-size:21px;letter-spacing:.04em}
-.pair{display:grid;grid-template-columns:1fr 1.9fr;gap:16px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px}
+.top>*,.pair>*,.invest>div,.stat>div{min-width:0;overflow-wrap:anywhere}
 .invest{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .invest ul{list-style:none;font-size:12px;margin-top:8px} .invest li::before{content:"●";color:var(--c);margin-right:7px}
 .ring{width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--brand) 0 60%,var(--soft) 0 85%,var(--tint) 0);display:grid;place-items:center;flex:none}
 .ring span{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700}
-.head{display:flex;justify-content:space-between;align-items:center}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 select{border:1px solid var(--line);border-radius:20px;background:none;padding:4px 12px;font-size:12px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
@@ -75,12 +76,14 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
   body.nav-open aside{transform:none}
   body.nav-open .shade{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:199}
   .mbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .mbar .round{flex-shrink:0}
+  body.nav-open{overflow:hidden}
   header{display:none}
   .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:100}
   .tabs a{flex:1;display:grid;justify-items:center;gap:2px;padding:5px 2px;font-size:10px;color:var(--mute);border-radius:8px;text-decoration:none;line-height:1.2}
   .tabs a.on{color:var(--brand);background:var(--tint);font-weight:700}
   .tabs a svg{width:20px;height:20px}
-  h4,aside .foot{display:none}
+  h4{display:none}
   aside a,aside button.nav-btn{white-space:nowrap}
   .logo{margin-bottom:0}
   .grid{grid-template-columns:1fr !important}
@@ -89,12 +92,14 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
   table{min-width:0 !important}
   thead{display:none}
   tbody,tr{display:block}
-  tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+  tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:12px 0;border-top:1px solid var(--line)}
   td{border:0;padding:0}
   td:nth-child(2){grid-area:1/1}
   td:nth-child(4),td:last-child{grid-area:1/2;align-self:center;font-weight:700}
   td:nth-child(1){grid-area:2/1;padding:4px 0 0;color:var(--mute);font-size:11px}
   td:nth-child(3){display:none}
+  td[colspan]{grid-area:auto;grid-column:1/-1;font-weight:400}
+  .who,.who>div{min-width:0;overflow-wrap:anywhere}
   .box{padding:14px}
   .card{min-height:160px !important}
   .num{font-size:17px !important}
@@ -159,12 +164,15 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
 <div class="shade" id="nav-shade"></div><main>
   
 
+  <!-- Mobile header -->
+  <div class="mbar"><button class="round" id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="logo" style="margin:0"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:36px;width:auto;object-fit:contain"></div></div>
+
   <!-- Loading state -->
-  <div class="mbar"><button class="round" id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="logo" style="margin:0"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:36px;width:auto;object-fit:contain"></div><div id="dash-loading" class="spinner-wrap"><div class="spinner"></div><p>Loading your account&hellip;</p></div>
+  <div id="dash-loading" class="spinner-wrap" role="status"><div class="spinner"></div><p>Loading your account&hellip;</p></div>
 
   <!-- App shell (hidden until loaded) -->
   <div id="dash-main" style="display:none">
-    </div><header>
+    <header>
       <div>
         <h1 id="dash-greeting">Welcome!</h1>
         <p class="mute">Effortlessly manage your finances with real-time insights</p>
@@ -331,7 +339,9 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
   function closeNav(){document.body.classList.remove('nav-open');menuBtn.setAttribute('aria-expanded','false');}
   menuBtn.addEventListener('click',()=>document.body.classList.contains('nav-open')?closeNav():openNav());
   shade.addEventListener('click',closeNav);
-  document.querySelectorAll('aside a').forEach(a=>a.addEventListener('click',closeNav));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') closeNav();});
+  window.matchMedia('(max-width:760px)').addEventListener('change',closeNav);
+  document.querySelectorAll('aside a, aside button.nav-btn').forEach(a=>a.addEventListener('click',closeNav));
 
   /* ---- Logout ---- */
   document.getElementById('dash-logout-btn').onclick=async()=>{
@@ -563,13 +573,6 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
   <a href="/dashboard/notifications" data-tab="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Alerts</a>
 </nav><script>
 (function(){
-  var btn=document.getElementById('mobile-menu-btn');
-  var shade=document.querySelector('.shade');
-  function openNav(){document.body.classList.add('nav-open');if(btn)btn.setAttribute('aria-expanded','true');}
-  function closeNav(){document.body.classList.remove('nav-open');if(btn)btn.setAttribute('aria-expanded','false');}
-  if(btn) btn.addEventListener('click', openNav);
-  if(shade) shade.addEventListener('click', closeNav);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape') closeNav();});
   // Mark active bottom tab
   var cur=location.pathname;
   document.querySelectorAll('.tabs a').forEach(function(a){
@@ -577,12 +580,6 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
     if(href===cur || (cur.startsWith(href) && href!=='/dashboard')) a.classList.add('on');
     else if(href==='/dashboard' && cur==='/dashboard') a.classList.add('on');
     else a.classList.remove('on');
-  });
-  // Close drawer when a nav link inside it is tapped on mobile
-  document.querySelectorAll('aside a, aside button.nav-btn').forEach(function(a){
-    a.addEventListener('click', function(){
-      if(window.innerWidth<=760) closeNav();
-    });
   });
 })();
 </script></body></html>
