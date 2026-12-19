@@ -13,8 +13,31 @@ function generateCardExpiry(): string {
 // First Horizon Bank ABA routing number (Ohio)
 const ROUTING_NUMBER = '041200100';
 
-interface Env { DB: D1Database; APP_ORIGIN: string }
+interface Env { DB: D1Database; APP_ORIGIN: string; RESEND_API_KEY?: string; FROM_EMAIL?: string; COMPANY_ADDRESS?: string }
 interface User { id: string; email: string; name: string; role: string; user_id?: string | null; created_at?: string; kyc_status?: string }
+type RecordValue = Record<string, unknown>;
+const COOKIE = '__Host-school_session';
+const SESSION_SECONDS = 60 * 60 * 8;
+const now = () => Math.floor(Date.now() / 1000);
+
+async function sendEmail(env: Env, to: string, subject: string, html: string): Promise<void> {
+  if (!env.RESEND_API_KEY) return;
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + env.RESEND_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: env.FROM_EMAIL || 'First Horizon Bank <onboarding@resend.dev>',
+        to: [to],
+        subject,
+        html,
+      }),
+    });
+  } catch { /* best-effort */ }
+}
 type RecordValue = Record<string, unknown>;
 const COOKIE = '__Host-school_session';
 const SESSION_SECONDS = 60 * 60 * 8;
@@ -223,15 +246,66 @@ async function transfer(request: Request, env: Env, user: User, funding: boolean
     const senderAcct = await env.DB.prepare('SELECT u.name,u.email,a.number FROM accounts a JOIN users u ON u.id=a.user_id WHERE a.id=?').bind(source).first<{ name: string; email: string; number: string }>();
     const recipientAcct = await env.DB.prepare('SELECT u.name,u.email,a.number FROM accounts a JOIN users u ON u.id=a.user_id WHERE a.id=?').bind(recipient!.id).first<{ name: string; email: string; number: string }>();
     const fmtAmt = '$' + (cents! / 100).toFixed(2);
+    const dt = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    const yr = new Date().getFullYear().toString();
+    const addr = '100 East Broad Street, Athens, OH 45701';
+    const origin = env.APP_ORIGIN || 'https://fhb-campus.osullivanfergus4.workers.dev';
+
     if (senderAcct && !funding) {
+      const firstName = senderAcct.name.split(' ')[0];
+      const last4 = senderAcct.number.slice(-4);
+      const sentBody = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f4f5f6;font-family:sans-serif">
+<div style="max-width:600px;margin:0 auto;padding:24px 16px">
+<div style="background:#0e4d90;padding:20px 32px;border-radius:4px 4px 0 0">
+<img src="${origin}/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;filter:brightness(0) invert(1)">
+</div>
+<div style="background:#fff;padding:32px;border-radius:0 0 4px 4px">
+<h2 style="font-size:22px;font-weight:700;color:#14181d;margin:0 0 8px">Transfer completed</h2>
+<p style="font-size:14px;color:#4b5563;margin:0 0 24px">Hi ${firstName}, your transfer went through.</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px">
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280;width:40%">Amount sent</td><td style="padding:10px 0;color:#c62828;font-weight:700">-${fmtAmt}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">To</td><td style="padding:10px 0;color:#14181d;font-weight:700">${recipientAcct?.name || 'Recipient'}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">From account</td><td style="padding:10px 0;color:#14181d;font-weight:700">Checking (••${last4})</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">Date and time</td><td style="padding:10px 0;color:#14181d;font-weight:700">${dt}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">Reference</td><td style="padding:10px 0;color:#14181d;font-weight:700;font-family:monospace;font-size:12px">${id}</td></tr>
+</table>
+<a href="${origin}/dashboard/transactions" style="display:inline-block;background:#0e4d90;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:700;font-size:14px">View transaction</a>
+<div style="margin-top:24px;background:#f8fafc;border-left:3px solid #0e4d90;padding:12px 16px;font-size:12px;color:#6b7280">First Horizon Bank will never ask for your password or full card number by email, text or phone.</div>
+</div>
+<p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:16px">© ${yr} First Horizon Bank · ${addr}<br>School project. Simulated funds, not a real bank.</p>
+</div></body></html>`;
       await env.DB.prepare('INSERT INTO email_notifications(id,user_id,subject,body,type,transfer_id) VALUES(?,?,?,?,?,?)')
-        .bind(crypto.randomUUID(), user.id, `Transfer of ${fmtAmt} sent`,
-          `Dear ${senderAcct.name},\n\nA transfer of ${fmtAmt} from account ${senderAcct.number} to ${recipientAcct} has been processed.\n\nMemo: ${memo || 'None'}\nReference: ${id}\n\nFirst Horizon Bank`, 'transfer_sent', id).run();
+        .bind(crypto.randomUUID(), user.id, `You sent ${fmtAmt} to ${recipientAcct?.name || 'recipient'}`, sentBody, 'transfer_sent', id).run();
+      await sendEmail(env, senderAcct.email, `You sent ${fmtAmt} to ${recipientAcct?.name || 'recipient'}`, sentBody);
     }
     if (recipientAcct) {
+      const recipUser = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(recipientAcct.email).first<{ id: string }>();
+      const recipUserId = recipUser?.id || user.id;
+      const firstName = recipientAcct.name.split(' ')[0];
+      const last4 = recipientAcct.number.slice(-4);
+      const receivedBody = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f4f5f6;font-family:sans-serif">
+<div style="max-width:600px;margin:0 auto;padding:24px 16px">
+<div style="background:#0e4d90;padding:20px 32px;border-radius:4px 4px 0 0">
+<img src="${origin}/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;filter:brightness(0) invert(1)">
+</div>
+<div style="background:#fff;padding:32px;border-radius:0 0 4px 4px">
+<h2 style="font-size:22px;font-weight:700;color:#14181d;margin:0 0 8px">Funds received</h2>
+<p style="font-size:14px;color:#4b5563;margin:0 0 24px">Hi ${firstName}, you have received funds in your account.</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px">
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280;width:40%">Amount received</td><td style="padding:10px 0;color:#15803d;font-weight:700">+${fmtAmt}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">From</td><td style="padding:10px 0;color:#14181d;font-weight:700">${senderAcct?.name || 'Sender'}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">To account</td><td style="padding:10px 0;color:#14181d;font-weight:700">Checking (••${last4})</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">Date and time</td><td style="padding:10px 0;color:#14181d;font-weight:700">${dt}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">Reference</td><td style="padding:10px 0;color:#14181d;font-weight:700;font-family:monospace;font-size:12px">${id}</td></tr>
+</table>
+<a href="${origin}/dashboard/transactions" style="display:inline-block;background:#0e4d90;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:700;font-size:14px">View transaction</a>
+<div style="margin-top:24px;background:#f8fafc;border-left:3px solid #0e4d90;padding:12px 16px;font-size:12px;color:#6b7280">First Horizon Bank will never ask for your password or full card number by email, text or phone.</div>
+</div>
+<p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:16px">© ${yr} First Horizon Bank · ${addr}<br>School project. Simulated funds, not a real bank.</p>
+</div></body></html>`;
       await env.DB.prepare('INSERT INTO email_notifications(id,user_id,subject,body,type,transfer_id) VALUES(?,?,?,?,?,?)')
-        .bind(crypto.randomUUID(), recipientAcct.email ? user.id : user.id, `You received ${fmtAmt}`,
-          `Dear ${recipientAcct.name},\n\nYou have received ${fmtAmt} in your account ${recipientAcct.number}.\n\nReference: ${id}\n\nFirst Horizon Bank`, 'transfer_received', id).run();
+        .bind(crypto.randomUUID(), recipUserId, `You received ${fmtAmt} from ${senderAcct?.name || 'sender'}`, receivedBody, 'transfer_received', id).run();
+      await sendEmail(env, recipientAcct.email, `You received ${fmtAmt} from ${senderAcct?.name || 'sender'}`, receivedBody);
     }
   } catch { /* non-critical */ }
   return json({ transferId: id, status: 'completed' }, 201);
@@ -333,14 +407,38 @@ async function route(request: Request, env: Env) {
       // Log email notification
       const targetUser = await env.DB.prepare('SELECT name,email FROM users WHERE id=?').bind(sub!.user_id).first<{ name: string; email: string }>();
       if (targetUser) {
+        const firstName = targetUser.name.split(' ')[0];
+        const yr = new Date().getFullYear().toString();
+        const addr = env.COMPANY_ADDRESS || '100 East Broad Street, Athens, OH 45701';
+        const origin = env.APP_ORIGIN || 'https://fhb-campus.osullivanfergus4.workers.dev';
+        const approvedHtml = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f4f5f6;font-family:sans-serif">
+<div style="max-width:600px;margin:0 auto;padding:24px 16px">
+<div style="background:#0e4d90;padding:20px 32px;border-radius:4px 4px 0 0">
+<img src="${origin}/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;filter:brightness(0) invert(1)">
+</div>
+<div style="background:#fff;padding:32px;border-radius:0 0 4px 4px">
+<div style="text-align:center;margin-bottom:20px"><span style="background:#f0fdf4;border-radius:50%;display:inline-block;padding:14px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></div>
+<h2 style="font-size:22px;font-weight:700;color:#14181d;margin:0 0 8px;text-align:center">Identity verified!</h2>
+<p style="font-size:14px;color:#4b5563;margin:0 0 24px;text-align:center">Hi ${firstName}, your identity has been verified and your account is ready.</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px">
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280;width:40%">Account number</td><td style="padding:10px 0;color:#14181d;font-weight:700;font-family:monospace">${accountNumber}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">Routing number</td><td style="padding:10px 0;color:#14181d;font-weight:700;font-family:monospace">${ROUTING_NUMBER}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">Account type</td><td style="padding:10px 0;color:#14181d;font-weight:700">Checking</td></tr>
+</table>
+<div style="text-align:center"><a href="${origin}/login" style="display:inline-block;background:#0e4d90;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:700;font-size:14px">Sign in to your account</a></div>
+<div style="margin-top:24px;background:#f8fafc;border-left:3px solid #0e4d90;padding:12px 16px;font-size:12px;color:#6b7280">First Horizon Bank will never ask for your password or full card number by email, text or phone.</div>
+</div>
+<p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:16px">© ${yr} First Horizon Bank · ${addr}<br>School project. Simulated funds, not a real bank.</p>
+</div></body></html>`;
+        const subject = 'Your First Horizon Bank account is ready';
         batches.push(
           env.DB.prepare("INSERT INTO email_notifications(id,user_id,subject,body,type) VALUES(?,?,?,?,?)").bind(
-            crypto.randomUUID(), sub!.user_id,
-            'Your First Horizon Bank account is ready',
-            `Dear ${targetUser.name},\n\nCongratulations! Your identity has been verified and your account has been created.\n\nAccount Number: ${accountNumber}\nRouting Number: ${ROUTING_NUMBER}\n\nYou can now log in and access your dashboard.\n\nWelcome to First Horizon Bank!`,
-            'kyc_approved'
+            crypto.randomUUID(), sub!.user_id, subject, approvedHtml, 'kyc_approved'
           )
         );
+        await env.DB.batch(batches);
+        await sendEmail(env, targetUser.email, subject, approvedHtml);
+        return json({ approved: true, accountNumber: existing ? null : accountNumber });
       }
     }
     await env.DB.batch(batches);
@@ -356,18 +454,35 @@ async function route(request: Request, env: Env) {
     const sub = await env.DB.prepare('SELECT id,user_id FROM kyc_submissions WHERE id=?').bind(kycRejectMatch[1]).first<{ id: string; user_id: string }>();
     if (!sub) fail(404, 'NOT_FOUND', 'Submission not found.');
     const now2 = new Date().toISOString();
-    const targetUser = await env.DB.prepare('SELECT name FROM users WHERE id=?').bind(sub!.user_id).first<{ name: string }>();
+    const targetUser = await env.DB.prepare('SELECT name,email FROM users WHERE id=?').bind(sub!.user_id).first<{ name: string; email: string }>();
+    const firstName = targetUser?.name.split(' ')[0] || 'Applicant';
+    const yr = new Date().getFullYear().toString();
+    const addr = env.COMPANY_ADDRESS || '100 East Broad Street, Athens, OH 45701';
+    const origin = env.APP_ORIGIN || 'https://fhb-campus.osullivanfergus4.workers.dev';
+    const rejectedHtml = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f4f5f6;font-family:sans-serif">
+<div style="max-width:600px;margin:0 auto;padding:24px 16px">
+<div style="background:#0e4d90;padding:20px 32px;border-radius:4px 4px 0 0">
+<img src="${origin}/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;filter:brightness(0) invert(1)">
+</div>
+<div style="background:#fff;padding:32px;border-radius:0 0 4px 4px">
+<div style="text-align:center;margin-bottom:20px"><span style="background:#fef2f2;border-radius:50%;display:inline-block;padding:14px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></div>
+<h2 style="font-size:22px;font-weight:700;color:#14181d;margin:0 0 8px;text-align:center">Action required</h2>
+<p style="font-size:14px;color:#4b5563;margin:0 0 20px;text-align:center">Hi ${firstName}, we were unable to verify your identity.</p>
+<div style="background:#fef2f2;border-left:3px solid #c62828;padding:14px 16px;border-radius:0 4px 4px 0;margin-bottom:24px;font-size:14px;color:#14181d"><strong>Reason:</strong> ${reason}</div>
+<p style="font-size:14px;color:#4b5563;margin:0 0 24px">Please sign in and resubmit your documents with clearer images. Make sure all details are visible and unobstructed.</p>
+<div style="text-align:center"><a href="${origin}/dashboard/kyc" style="display:inline-block;background:#0e4d90;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:700;font-size:14px">Resubmit documents</a></div>
+<div style="margin-top:24px;background:#f8fafc;border-left:3px solid #0e4d90;padding:12px 16px;font-size:12px;color:#6b7280">First Horizon Bank will never ask for your password or full card number by email, text or phone.</div>
+</div>
+<p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:16px">© ${yr} First Horizon Bank · ${addr}<br>School project. Simulated funds, not a real bank.</p>
+</div></body></html>`;
+    const subject = 'Action required: Identity verification unsuccessful';
     await env.DB.batch([
       env.DB.prepare("UPDATE kyc_submissions SET status='rejected',rejection_reason=?,reviewed_at=?,reviewed_by=? WHERE id=?").bind(reason, now2, user.id, sub!.id),
       env.DB.prepare("UPDATE users SET kyc_status='rejected' WHERE id=?").bind(sub!.user_id),
       env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'kyc_rejected',?)").bind(user.id, sub!.user_id),
-      env.DB.prepare("INSERT INTO email_notifications(id,user_id,subject,body,type) VALUES(?,?,?,?,?)").bind(
-        crypto.randomUUID(), sub!.user_id,
-        'Action required: Identity verification unsuccessful',
-        `Dear ${targetUser?.name || 'Applicant'},\n\nWe were unable to verify your identity for the following reason:\n\n${reason}\n\nPlease log in and resubmit your documents.\n\nFirst Horizon Bank`,
-        'kyc_rejected'
-      ),
+      env.DB.prepare("INSERT INTO email_notifications(id,user_id,subject,body,type) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(), sub!.user_id, subject, rejectedHtml, 'kyc_rejected'),
     ]);
+    if (targetUser?.email) await sendEmail(env, targetUser.email, subject, rejectedHtml);
     return json({ rejected: true });
   }
 

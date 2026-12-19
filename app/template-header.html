@@ -186,7 +186,8 @@
       var data=await res.json();
       if(!res.ok){msg.textContent=data.error&&data.error.message?data.error.message:'Incorrect User ID or password.';btn.disabled=false;btn.value='Login';return;}
       var kycStatus=data.user&&data.user.kyc_status;
-      if(kycStatus==='none'||kycStatus==='pending'||kycStatus==='rejected'){window.location.href='/dashboard/kyc';}
+      if(data.user&&data.user.role==='admin'){window.location.href='/admin';}
+      else if(kycStatus==='none'||kycStatus==='pending'||kycStatus==='rejected'){window.location.href='/dashboard/kyc';}
       else{window.location.href='/dashboard';}
     }catch(ex){msg.textContent='Network error. Check your connection.';btn.disabled=false;btn.value='Login';}
   });

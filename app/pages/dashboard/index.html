@@ -378,6 +378,9 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
       document.getElementById('dash-greeting').textContent='Welcome, '+user.name+'!';
       document.getElementById('topbar-av').textContent=user.name.charAt(0).toUpperCase();
 
+      /* Admin redirect — admins should not be on the customer dashboard */
+      if(user.role==='admin'){ window.location.replace('/admin'); return; }
+
       /* Admin link */
       if(user.role==='admin'){
         const al=document.getElementById('admin-link');

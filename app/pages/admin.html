@@ -253,7 +253,7 @@ tr:hover td{background:#f8fafc}
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
           </select>
-          <button class="btn btn-ghost btn-sm" onclick="loadKyc()">Refresh</button>
+          <button class="btn btn-ghost btn-sm" id="kyc-refresh-btn">Refresh</button>
         </div>
       </div>
       <div id="kyc-list"><p style="color:var(--mute);text-align:center;padding:24px">Loading…</p></div>
@@ -536,15 +536,21 @@ async function loadKyc(){
           +'<td style="font-size:12px">'+esc(s.id_type.replace(/_/g,' '))+'</td>'
           +'<td style="font-size:12px">'+d+'</td>'
           +'<td><span class="badge '+badge+'">'+s.status+'</span></td>'
-          +'<td><button class="btn btn-ghost btn-sm" onclick="openKycModal(\''+s.id+'\',\''+esc(s.name)+'\')">Review</button></td>'
+          +'<td><button type="button" class="btn btn-ghost btn-sm" data-kyc-review>Review</button></td>'
           +'</tr>';
       }).join('')
       +'</tbody></table></div>';
+    list.querySelectorAll('[data-kyc-review]').forEach(function(button, index){
+      button.addEventListener('click', function(){
+        openKycModal(subs[index].id, subs[index].name);
+      });
+    });
   } catch(err) {
     list.innerHTML = '<p style="color:#c62828;text-align:center;padding:24px">'+err.message+'</p>';
   }
 }
 document.getElementById('kyc-filter').addEventListener('change', loadKyc);
+document.getElementById('kyc-refresh-btn').addEventListener('click', loadKyc);
 
 async function openKycModal(subId, name) {
   currentKycSub = subId;

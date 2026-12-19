@@ -39,7 +39,7 @@ h1{font-size:21px;font-weight:600} .mute{color:var(--mute);font-size:12px}
 .email-preview-header{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .email-preview-subject{font-size:1.1rem;font-weight:700;margin-bottom:6px}
 .email-preview-meta{font-size:12px;color:var(--mute)}
-.email-preview-body{font-size:13px;line-height:1.8;white-space:pre-wrap;color:var(--ink)}
+.email-preview-body{font-size:13px;line-height:1.8;color:var(--ink)}
 .empty-state{text-align:center;padding:48px 20px;color:var(--mute)}
 .spinner-wrap{text-align:center;padding:40px;color:var(--mute)}
 .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 8px}
@@ -152,7 +152,16 @@ h1{font-size:21px;font-weight:600} .mute{color:var(--mute);font-size:12px}
       const e=data.email;
       document.getElementById('preview-subject').textContent=e.subject;
       document.getElementById('preview-meta').textContent=new Date(e.sent_at).toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
-      document.getElementById('preview-body').textContent=e.body;
+      const bodyEl=document.getElementById('preview-body');
+      if(e.body&&e.body.trim().startsWith('<')){
+        // HTML email — render in sandboxed iframe
+        bodyEl.innerHTML='<iframe id="email-iframe" style="width:100%;border:none;border-radius:8px;min-height:400px" sandbox="allow-same-origin"></iframe>';
+        const iframe=document.getElementById('email-iframe');
+        iframe.onload=function(){iframe.style.height=iframe.contentDocument.body.scrollHeight+'px';};
+        iframe.srcdoc=e.body;
+      } else {
+        bodyEl.textContent=e.body;
+      }
       document.getElementById('email-preview').classList.add('show');
       document.getElementById('email-preview').scrollIntoView({behavior:'smooth',block:'nearest'});
     }catch(e){document.getElementById('preview-body').textContent='Unable to load message: '+e.message;}

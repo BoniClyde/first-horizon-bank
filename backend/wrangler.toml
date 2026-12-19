@@ -8,6 +8,8 @@ preview_urls = false
 
 [vars]
 APP_ORIGIN = "https://fhb-campus.osullivanfergus4.workers.dev"
+FROM_EMAIL = "noreply@firsthorizonbank.com"
+COMPANY_ADDRESS = "100 East Broad Street, Athens, OH 45701"
 
 [[d1_databases]]
 binding = "DB"
