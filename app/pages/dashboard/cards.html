@@ -295,4 +295,28 @@ h1{font-size:21px;font-weight:600} h2{font-size:15px;font-weight:700;margin-bott
   <a href="/dashboard/transfer" data-tab="transfer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>Transfer</a>
   <a href="/dashboard/stocks" data-tab="stocks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7"/></svg>Invest</a>
   <a href="/dashboard/notifications" data-tab="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Alerts</a>
-</nav></body></html>
+</nav><script>
+(function(){
+  var btn=document.getElementById('mobile-menu-btn');
+  var shade=document.querySelector('.shade');
+  function openNav(){document.body.classList.add('nav-open');if(btn)btn.setAttribute('aria-expanded','true');}
+  function closeNav(){document.body.classList.remove('nav-open');if(btn)btn.setAttribute('aria-expanded','false');}
+  if(btn) btn.addEventListener('click', openNav);
+  if(shade) shade.addEventListener('click', closeNav);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape') closeNav();});
+  // Mark active bottom tab
+  var cur=location.pathname;
+  document.querySelectorAll('.tabs a').forEach(function(a){
+    var href=a.getAttribute('href');
+    if(href===cur || (cur.startsWith(href) && href!=='/dashboard')) a.classList.add('on');
+    else if(href==='/dashboard' && cur==='/dashboard') a.classList.add('on');
+    else a.classList.remove('on');
+  });
+  // Close drawer when a nav link inside it is tapped on mobile
+  document.querySelectorAll('aside a, aside button.nav-btn').forEach(function(a){
+    a.addEventListener('click', function(){
+      if(window.innerWidth<=760) closeNav();
+    });
+  });
+})();
+</script></body></html>

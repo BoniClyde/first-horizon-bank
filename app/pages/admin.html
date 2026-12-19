@@ -916,22 +916,26 @@ async function tradeAction(id,action,btn,refresh){
   <a href="/dashboard/notifications" data-tab="notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>Alerts</a>
 </nav><script>
 (function(){
-  // Mobile drawer
-  const btn=document.getElementById('mobile-menu-btn');
-  const shade=document.querySelector('.shade');
-  const open=()=>{document.body.classList.add('nav-open');if(btn)btn.setAttribute('aria-expanded','true');};
-  const close=()=>{document.body.classList.remove('nav-open');if(btn)btn.setAttribute('aria-expanded','false');};
-  if(btn) btn.onclick=open;
-  if(shade) shade.onclick=close;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
-  // Mark active tab
-  const tabs=document.querySelectorAll('.tabs a');
-  const cur=location.pathname;
-  tabs.forEach(a=>{
-    if(a.getAttribute('href')===cur||(cur.startsWith(a.getAttribute('href'))&&a.getAttribute('href')!=='/dashboard'))
-      a.classList.add('on');
-    else if(a.getAttribute('href')==='/dashboard'&&cur==='/dashboard')
-      a.classList.add('on');
+  var btn=document.getElementById('mobile-menu-btn');
+  var shade=document.querySelector('.shade');
+  function openNav(){document.body.classList.add('nav-open');if(btn)btn.setAttribute('aria-expanded','true');}
+  function closeNav(){document.body.classList.remove('nav-open');if(btn)btn.setAttribute('aria-expanded','false');}
+  if(btn) btn.addEventListener('click', openNav);
+  if(shade) shade.addEventListener('click', closeNav);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape') closeNav();});
+  // Mark active bottom tab
+  var cur=location.pathname;
+  document.querySelectorAll('.tabs a').forEach(function(a){
+    var href=a.getAttribute('href');
+    if(href===cur || (cur.startsWith(href) && href!=='/dashboard')) a.classList.add('on');
+    else if(href==='/dashboard' && cur==='/dashboard') a.classList.add('on');
+    else a.classList.remove('on');
+  });
+  // Close drawer when a nav link inside it is tapped on mobile
+  document.querySelectorAll('aside a, aside button.nav-btn').forEach(function(a){
+    a.addEventListener('click', function(){
+      if(window.innerWidth<=760) closeNav();
+    });
   });
 })();
 </script></body></html>
