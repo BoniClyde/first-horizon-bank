@@ -108,6 +108,11 @@ h1{font-size:21px;font-weight:600} h2{font-size:15px;font-weight:700;margin-bott
 <body><div class="app">
 <!-- DASHBOARD_SIDEBAR -->
 <main>
+  <div id="verification-notice" class="verification-notice" role="status" hidden>
+    <span aria-hidden="true">&#9888;</span>
+    <strong id="verification-label">Profile unverified</strong>
+    <a id="verification-action" href="/dashboard/kyc">Verify profile</a>
+  </div>
   
   <!-- DASHBOARD_MOBILE_HEADER --><header>
     <div><h1>Profile</h1><p class="mute">Your account information and security settings</p></div>
@@ -329,6 +334,16 @@ h1{font-size:21px;font-weight:600} h2{font-size:15px;font-weight:700;margin-bott
         Bank.api('/transactions?offset=0'),
       ]);
       const user=meRes.user;
+      const verificationNotice = document.getElementById('verification-notice');
+      if (user.role !== 'admin' && user.kyc_status !== 'approved') {
+        const pending = user.kyc_status === 'pending';
+        document.getElementById('verification-label').textContent = pending ? 'Profile verification pending' : 'Profile unverified';
+        document.getElementById('verification-action').textContent = pending ? 'View status' : user.kyc_status === 'rejected' ? 'Resubmit documents' : 'Verify profile';
+        verificationNotice.hidden = false;
+      } else {
+        verificationNotice.hidden = true;
+      }
+
       const accounts=acctRes.accounts;
       const txns=txnRes.transactions||[];
       const total=accounts.reduce((s,a)=>s+a.balance_cents,0);

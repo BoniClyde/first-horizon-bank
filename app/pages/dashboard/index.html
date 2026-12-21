@@ -116,6 +116,11 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
 
 <!-- MAIN -->
 <main>
+  <div id="verification-notice" class="verification-notice" role="status" hidden>
+    <span aria-hidden="true">&#9888;</span>
+    <strong id="verification-label">Profile unverified</strong>
+    <a id="verification-action" href="/dashboard/kyc">Verify profile</a>
+  </div>
   
 
   <!-- Mobile header -->
@@ -168,7 +173,7 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
             <div><span class="num"><img src="/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:34px;width:auto;filter:brightness(0) invert(1);object-fit:contain;vertical-align:middle"></span><span id="card-year"></span></div>
             <div><span id="card-kind">CHECKING · ACTIVE</span><span>USD</span></div>
             <div style="display:block">
-              <p class="num" id="card-number">DEMO •••• •••• ••••</p>
+              <p class="num" id="card-number">Account •••• •••• ••••</p>
               <p id="card-holder"></p>
             </div>
           </div>
@@ -309,6 +314,16 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
       ]);
 
       const user=meRes.user;
+      const verificationNotice = document.getElementById('verification-notice');
+      if (user.role !== 'admin' && user.kyc_status !== 'approved') {
+        const pending = user.kyc_status === 'pending';
+        document.getElementById('verification-label').textContent = pending ? 'Profile verification pending' : 'Profile unverified';
+        document.getElementById('verification-action').textContent = pending ? 'View status' : user.kyc_status === 'rejected' ? 'Resubmit documents' : 'Verify profile';
+        verificationNotice.hidden = false;
+      } else {
+        verificationNotice.hidden = true;
+      }
+
       const acct=acctRes.accounts[0];
       const notifs=notifRes.notifications||[];
       const unread=notifRes.unreadCount||0;
@@ -336,7 +351,7 @@ th{text-align:left;color:var(--mute);font-weight:400;padding:10px 6px} td{paddin
         const yr=new Date().getFullYear().toString().slice(-2)+'/'+(new Date().getMonth()+1).toString().padStart(2,'0');
         document.getElementById('card-year').textContent=yr;
         const last4=acct.number.slice(-4);
-        document.getElementById('card-number').textContent='DEMO \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 '+last4;
+        document.getElementById('card-number').textContent='Account \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 '+last4;
       }
 
       /* Net worth = sum of all accounts */

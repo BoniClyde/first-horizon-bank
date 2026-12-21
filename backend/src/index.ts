@@ -13,7 +13,7 @@ function generateCardExpiry(): string {
 // First Horizon Bank ABA routing number (Ohio)
 const ROUTING_NUMBER = '041200100';
 
-interface Env { DB: D1Database; APP_ORIGIN: string; RESEND_API_KEY?: string; FROM_EMAIL?: string; COMPANY_ADDRESS?: string }
+interface Env { DB: D1Database; APP_ORIGIN: string; RESEND_API_KEY?: string; FROM_EMAIL?: string; COMPANY_ADDRESS?: string; TEST_EMAIL_OVERRIDE?: string }
 interface User { id: string; email: string; name: string; role: string; user_id?: string | null; created_at?: string; kyc_status?: string }
 type RecordValue = Record<string, unknown>;
 const COOKIE = '__Host-school_session';
@@ -22,26 +22,35 @@ const now = () => Math.floor(Date.now() / 1000);
 
 async function sendEmail(env: Env, to: string, subject: string, html: string): Promise<void> {
   if (!env.RESEND_API_KEY) return;
+  // Until a custom domain is verified on Resend, onboarding@resend.dev can only
+  // deliver to the Resend account owner's email. Override the recipient in that case.
+  const from = env.FROM_EMAIL || 'First Horizon Bank <onboarding@resend.dev>';
+  const isTestSender = from.includes('onboarding@resend.dev');
+  const effectiveTo = (isTestSender && env.TEST_EMAIL_OVERRIDE) ? env.TEST_EMAIL_OVERRIDE : to;
   try {
-    await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + env.RESEND_API_KEY,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: env.FROM_EMAIL || 'First Horizon Bank <onboarding@resend.dev>',
-        to: [to],
-        subject,
+        from,
+        to: [effectiveTo],
+        subject: isTestSender && effectiveTo !== to ? '[TO: ' + to + '] ' + subject : subject,
         html,
       }),
     });
-  } catch { /* best-effort */ }
+    if (!res.ok) {
+      const err = await res.text().catch(() => res.statusText);
+      console.error('[sendEmail] Resend error', res.status, err);
+    }
+  } catch (e) { console.error('[sendEmail] fetch failed', e); }
 }
 class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
-const fail = (status: number, code: string, message: string): never => { throw new ApiError(status, code, message); };
+function fail(status: number, code: string, message: string): never { throw new ApiError(status, code, message); }
 function validateStockLimits(min: unknown, max: unknown) {
   if (typeof min !== 'number' || typeof max !== 'number' || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min < 1 || max < min)
     fail(422, 'INVALID_STOCK_LIMITS', 'Stock minimum and maximum must be positive exact amounts, with maximum at least minimum.');
@@ -115,8 +124,13 @@ async function auth(request: Request, env: Env, path: string) {
   // Rate limit by IP first
   await rate(env, 'auth-ip:' + (request.headers.get('CF-Connecting-IP') || 'local'), 30, 900);
 
-  if (typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 128)
-    return fail(422, 'INVALID_INPUT', 'Use a password between 12 and 128 characters.');
+  // Passcode login: 4-digit PIN submitted from the numpad UI
+  const isPasscode = typeof input.passcode === 'string' && /^\d{4}$/.test(input.passcode);
+
+  if (!isPasscode) {
+    if (typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 128)
+      return fail(422, 'INVALID_INPUT', 'Use a password between 12 and 128 characters.');
+  }
 
   if (path === '/api/auth/register') {
     const email = string(input.email, 'Email', 3, 254).toLowerCase();
@@ -140,11 +154,14 @@ async function auth(request: Request, env: Env, path: string) {
 
     const user: User = { id: crypto.randomUUID(), email, name, role: 'customer', kyc_status: 'none' };
     const hash = await hashPassword(pw);
+    const accountId = crypto.randomUUID();
     try {
       await env.DB.batch([
-        // No account created yet — only after KYC approval
         env.DB.prepare('INSERT INTO users(id,email,name,password_hash,user_id,kyc_status) VALUES(?,?,?,?,?,?)')
           .bind(user.id, email, name, hash, userId, 'none'),
+        // Create account immediately on registration — no KYC gate
+        env.DB.prepare("INSERT INTO accounts(id,user_id,number,routing_number,card_expiry,kind) VALUES(?,?,?,?,?,'customer')")
+          .bind(accountId, user.id, generateAccountNumber(), ROUTING_NUMBER, generateCardExpiry()),
         env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'registered',?)").bind(user.id, user.id),
       ]);
     } catch (error) {
@@ -165,24 +182,46 @@ async function auth(request: Request, env: Env, path: string) {
   // Timing-safe dummy hash
   const dummy = 'scrypt-v1$00000000000000000000000000000000$' + '00'.repeat(64);
 
-  let row: (User & { password_hash: string }) | null = null;
+  let row: (User & { password_hash: string; passcode_hash?: string | null }) | null = null;
 
   if (hasUserId) {
     const userId = string(input.userId, 'User ID', 1, 40);
     await rate(env, 'auth-uid:' + userId, 10, 900);
-    row = await env.DB.prepare('SELECT id,email,name,role,user_id,created_at,password_hash FROM users WHERE user_id=?').bind(userId)
-      .first<User & { password_hash: string }>();
+    row = await env.DB.prepare('SELECT id,email,name,role,user_id,created_at,password_hash,passcode_hash,kyc_status FROM users WHERE user_id=?').bind(userId)
+      .first<User & { password_hash: string; passcode_hash?: string | null }>();
   } else {
     const email = string(input.email, 'Email', 3, 254).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(422, 'INVALID_INPUT', 'Email is invalid.');
     await rate(env, 'auth-email:' + email, 10, 900);
-    row = await env.DB.prepare('SELECT id,email,name,role,user_id,created_at,password_hash FROM users WHERE email=?').bind(email)
-      .first<User & { password_hash: string }>();
+    row = await env.DB.prepare('SELECT id,email,name,role,user_id,created_at,password_hash,passcode_hash,kyc_status FROM users WHERE email=?').bind(email)
+      .first<User & { password_hash: string; passcode_hash?: string | null }>();
   }
 
-  const valid = await verifyPassword(input.password, row?.password_hash || dummy);
+  // If user has no passcode yet, signal the client to set one after password auth
+  if (isPasscode) {
+    // Passcode login path
+    if (!row || !row.passcode_hash) fail(401, 'NO_PASSCODE', 'No passcode set. Please sign in with your password first.');
+    const valid = await verifyPassword(input.passcode as string, row!.passcode_hash!);
+    if (!row || !valid) fail(401, 'INVALID_CREDENTIALS', 'Incorrect passcode.');
+    const { password_hash: _p, passcode_hash: _pc, ...user } = row!;
+    return loginSession(env, user);
+  }
+
+  // Password login path
+  const valid = await verifyPassword(input.password as string, row?.password_hash || dummy);
   if (!row || !valid) fail(401, 'INVALID_CREDENTIALS', hasUserId ? 'User ID or password is incorrect.' : 'Email or password is incorrect.');
-  const { password_hash: _, ...user } = row!;
+  const { password_hash: _, passcode_hash: _pc, ...user } = row!;
+
+  // If user has no passcode, include a flag so the client prompts them to create one
+  const needsPasscode = !row!.passcode_hash;
+  if (needsPasscode) {
+    // Issue a short-lived session so they can call /api/auth/set-passcode immediately
+    const value = token();
+    await env.DB.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)')
+      .bind(digest(value), user.id, now() + SESSION_SECONDS).run();
+    return json({ user, needsPasscode: true }, 200, { 'Set-Cookie': cookie(value) });
+  }
+
   return loginSession(env, user);
 }
 async function transfer(request: Request, env: Env, user: User, funding: boolean) {
@@ -324,6 +363,29 @@ async function route(request: Request, env: Env) {
   }
   if (method === 'POST' && ['/api/auth/register', '/api/auth/login'].includes(path)) return auth(request, env, path);
 
+  // Set passcode — requires an active session (issued during password login)
+  if (method === 'POST' && path === '/api/auth/set-passcode') {
+    const sessionUser = await userFor(request, env);
+    const input = await body(request);
+    const pin = typeof input.passcode === 'string' ? input.passcode : '';
+    if (!/^\d{4}$/.test(pin)) fail(422, 'INVALID_INPUT', 'Passcode must be exactly 4 digits.');
+    const hash = await hashPassword(pin);
+    await env.DB.prepare('UPDATE users SET passcode_hash=? WHERE id=?').bind(hash, sessionUser.id).run();
+    return json({ ok: true });
+  }
+
+  // Check if a user ID has a passcode set (public, used by login UI — returns no sensitive info)
+  if (method === 'POST' && path === '/api/auth/passcode-status') {
+    const input = await body(request);
+    await rate(env, 'auth-ip:' + (request.headers.get('CF-Connecting-IP') || 'local'), 30, 900);
+    const hasUserId = typeof input.userId === 'string' && input.userId.trim().length > 0;
+    if (!hasUserId) fail(422, 'INVALID_INPUT', 'Provide a User ID.');
+    const userId = string(input.userId, 'User ID', 1, 40);
+    const row = await env.DB.prepare('SELECT passcode_hash FROM users WHERE user_id=?').bind(userId).first<{ passcode_hash: string | null }>();
+    // Always return a result — don't reveal whether the user exists
+    return json({ hasPasscode: !!(row && row.passcode_hash) });
+  }
+
   // Public stock routes (no auth required)
   if (method === 'GET' && path === '/api/stocks') {
     const rows = await env.DB.prepare('SELECT id,symbol,name,sector,current_price_cents,change_pct,profit_pct,duration_hours,min_amount_cents,max_amount_cents,featured FROM stocks WHERE status=1 ORDER BY featured DESC,symbol ASC').all();
@@ -349,12 +411,36 @@ async function route(request: Request, env: Env) {
     const idType = typeof input.idType === 'string' ? input.idType : 'government_id';
     if (!['government_id', 'passport', 'drivers_license'].includes(idType)) fail(422, 'INVALID_INPUT', 'Invalid ID type.');
     // Cancel any previous pending submission
-    await env.DB.prepare("UPDATE kyc_submissions SET status='rejected',rejection_reason='Superseded by new submission' WHERE user_id=? AND status='pending'").bind(user.id).run();
     const subId = crypto.randomUUID();
     await env.DB.batch([
+      env.DB.prepare("UPDATE kyc_submissions SET status='rejected',rejection_reason='Superseded by new submission' WHERE user_id=? AND status='pending'").bind(user.id),
       env.DB.prepare('INSERT INTO kyc_submissions(id,user_id,id_front_b64,id_back_b64,selfie_b64,id_type) VALUES(?,?,?,?,?,?)').bind(subId, user.id, idFront, idBack, selfie, idType),
       env.DB.prepare("UPDATE users SET kyc_status='pending',kyc_submitted_at=? WHERE id=?").bind(new Date().toISOString(), user.id),
       env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'kyc_submitted',?)").bind(user.id, subId),
+    ]);
+    return json({ submissionId: subId, status: 'pending' });
+  }
+
+  // ── Admin: upload KYC on behalf of a user ──────────────────────────────────
+  const adminKycUploadMatch = path.match(/^\/api\/admin\/users\/([^/]+)\/kyc-upload$/);
+  if (method === 'POST' && adminKycUploadMatch) {
+    if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
+    const targetId = adminKycUploadMatch[1];
+    const input = await body(request, 20 * 1024 * 1024);
+    const target = await env.DB.prepare('SELECT id,kyc_status FROM users WHERE id=?').bind(targetId).first<{ id: string; kyc_status: string }>();
+    if (!target) fail(404, 'NOT_FOUND', 'User not found.');
+    const idFront = string(input.idFront, 'ID front', 10, 5_000_000);
+    const idBack = string(input.idBack, 'ID back', 10, 5_000_000);
+    const selfie = string(input.selfie, 'Selfie', 10, 5_000_000);
+    const idType = typeof input.idType === 'string' ? input.idType : 'government_id';
+    if (!['government_id', 'passport', 'drivers_license'].includes(idType)) fail(422, 'INVALID_INPUT', 'Invalid ID type.');
+    // Cancel any previous pending submission
+    const subId = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE kyc_submissions SET status='rejected',rejection_reason='Superseded by admin upload' WHERE user_id=? AND status='pending'").bind(targetId),
+      env.DB.prepare('INSERT INTO kyc_submissions(id,user_id,id_front_b64,id_back_b64,selfie_b64,id_type) VALUES(?,?,?,?,?,?)').bind(subId, targetId, idFront, idBack, selfie, idType),
+      env.DB.prepare("UPDATE users SET kyc_status='pending',kyc_submitted_at=? WHERE id=?").bind(new Date().toISOString(), targetId),
+      env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'admin_kyc_uploaded',?)").bind(user.id, subId),
     ]);
     return json({ submissionId: subId, status: 'pending' });
   }
@@ -368,10 +454,17 @@ async function route(request: Request, env: Env) {
   // ── Admin: list KYC submissions ─────────────────────────────────────────
   if (method === 'GET' && path === '/api/admin/kyc') {
     if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
-    const status = new URL(request.url).searchParams.get('status') || 'pending';
-    const rows = await env.DB.prepare(
-      "SELECT k.id,k.user_id,k.id_type,k.status,k.rejection_reason,k.submitted_at,k.reviewed_at,u.name,u.email,u.user_id as user_uid FROM kyc_submissions k JOIN users u ON u.id=k.user_id WHERE k.status=? ORDER BY k.submitted_at ASC LIMIT 50"
-    ).bind(status).all();
+    const status = new URL(request.url).searchParams.get('status') || 'all';
+    let rows;
+    if (status === 'all') {
+      rows = await env.DB.prepare(
+        "SELECT k.id,k.user_id,k.id_type,k.status,k.rejection_reason,k.submitted_at,k.reviewed_at,u.name,u.email,u.user_id as user_uid FROM kyc_submissions k JOIN users u ON u.id=k.user_id ORDER BY k.submitted_at DESC LIMIT 100"
+      ).all();
+    } else {
+      rows = await env.DB.prepare(
+        "SELECT k.id,k.user_id,k.id_type,k.status,k.rejection_reason,k.submitted_at,k.reviewed_at,u.name,u.email,u.user_id as user_uid FROM kyc_submissions k JOIN users u ON u.id=k.user_id WHERE k.status=? ORDER BY k.submitted_at DESC LIMIT 100"
+      ).bind(status).all();
+    }
     return json({ submissions: rows.results });
   }
 
@@ -405,14 +498,16 @@ async function route(request: Request, env: Env) {
       batches.push(
         env.DB.prepare("INSERT INTO accounts(id,user_id,number,routing_number,card_expiry,kind) VALUES(?,?,?,?,?,'customer')").bind(accountId, sub!.user_id, accountNumber, ROUTING_NUMBER, generateCardExpiry())
       );
-      // Log email notification
-      const targetUser = await env.DB.prepare('SELECT name,email FROM users WHERE id=?').bind(sub!.user_id).first<{ name: string; email: string }>();
-      if (targetUser) {
-        const firstName = targetUser.name.split(' ')[0];
-        const yr = new Date().getFullYear().toString();
-        const addr = env.COMPANY_ADDRESS || '100 East Broad Street, Athens, OH 45701';
-        const origin = env.APP_ORIGIN || 'https://fhb-campus.osullivanfergus4.workers.dev';
-        const approvedHtml = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f4f5f6;font-family:sans-serif">
+    }
+    // Always fetch user and send approval email
+    const targetUser = await env.DB.prepare('SELECT name,email FROM users WHERE id=?').bind(sub!.user_id).first<{ name: string; email: string }>();
+    if (targetUser) {
+      const firstName = targetUser.name.split(' ')[0];
+      const yr = new Date().getFullYear().toString();
+      const addr = env.COMPANY_ADDRESS || '100 East Broad Street, Athens, OH 45701';
+      const origin = env.APP_ORIGIN || 'https://fhb-campus.osullivanfergus4.workers.dev';
+      const displayAccountNumber = existing ? '(see your dashboard)' : accountNumber;
+      const approvedHtml = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f4f5f6;font-family:sans-serif">
 <div style="max-width:600px;margin:0 auto;padding:24px 16px">
 <div style="background:#0e4d90;padding:20px 32px;border-radius:4px 4px 0 0">
 <img src="${origin}/assets/img/fhb-logo.png" alt="First Horizon Bank" style="height:48px;width:auto;filter:brightness(0) invert(1)">
@@ -422,7 +517,7 @@ async function route(request: Request, env: Env) {
 <h2 style="font-size:22px;font-weight:700;color:#14181d;margin:0 0 8px;text-align:center">Identity verified!</h2>
 <p style="font-size:14px;color:#4b5563;margin:0 0 24px;text-align:center">Hi ${firstName}, your identity has been verified and your account is ready.</p>
 <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px">
-<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280;width:40%">Account number</td><td style="padding:10px 0;color:#14181d;font-weight:700;font-family:monospace">${accountNumber}</td></tr>
+<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280;width:40%">Account number</td><td style="padding:10px 0;color:#14181d;font-weight:700;font-family:monospace">${displayAccountNumber}</td></tr>
 <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">Routing number</td><td style="padding:10px 0;color:#14181d;font-weight:700;font-family:monospace">${ROUTING_NUMBER}</td></tr>
 <tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#6b7280">Account type</td><td style="padding:10px 0;color:#14181d;font-weight:700">Checking</td></tr>
 </table>
@@ -431,16 +526,15 @@ async function route(request: Request, env: Env) {
 </div>
 <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:16px">© ${yr} First Horizon Bank · ${addr}<br>School project. Simulated funds, not a real bank.</p>
 </div></body></html>`;
-        const subject = 'Your First Horizon Bank account is ready';
-        batches.push(
-          env.DB.prepare("INSERT INTO email_notifications(id,user_id,subject,body,type) VALUES(?,?,?,?,?)").bind(
-            crypto.randomUUID(), sub!.user_id, subject, approvedHtml, 'kyc_approved'
-          )
-        );
-        await env.DB.batch(batches);
-        await sendEmail(env, targetUser.email, subject, approvedHtml);
-        return json({ approved: true, accountNumber: existing ? null : accountNumber });
-      }
+      const subject = 'Your First Horizon Bank account is ready';
+      batches.push(
+        env.DB.prepare("INSERT INTO email_notifications(id,user_id,subject,body,type) VALUES(?,?,?,?,?)").bind(
+          crypto.randomUUID(), sub!.user_id, subject, approvedHtml, 'kyc_approved'
+        )
+      );
+      await env.DB.batch(batches);
+      await sendEmail(env, targetUser.email, subject, approvedHtml);
+      return json({ approved: true, accountNumber: existing ? null : accountNumber });
     }
     await env.DB.batch(batches);
     return json({ approved: true, accountNumber: existing ? null : accountNumber });
@@ -633,6 +727,37 @@ async function route(request: Request, env: Env) {
     return json({ ok: true, blocked: block });
   }
 
+  // ── Admin: delete user ────────────────────────────────────────────────────
+  const deleteUserMatch = path.match(/^\/api\/admin\/users\/([^/]+)$/);
+  if (method === 'DELETE' && deleteUserMatch) {
+    if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
+    const targetId = deleteUserMatch[1];
+    if (targetId === user.id) fail(409, 'SELF_DELETE', 'You cannot delete your own account.');
+    const target = await env.DB.prepare('SELECT id FROM users WHERE id=?').bind(targetId).first<{ id: string }>();
+    if (!target) fail(404, 'NOT_FOUND', 'User not found.');
+    // Log audit event first (while actor and target still exist)
+    await env.DB.prepare("INSERT INTO audit_events(actor_id,action,target_id) VALUES(?,'admin_deleted_user',?)").bind(user.id, targetId).run();
+    // Nullify FKs that reference this user but can't be deleted (immutable rows)
+    await env.DB.prepare('UPDATE transfers SET actor_id=NULL WHERE actor_id=?').bind(targetId).run();
+    // Nullify reviewed_by on KYC submissions this admin may have reviewed
+    await env.DB.prepare('UPDATE kyc_submissions SET reviewed_by=NULL WHERE reviewed_by=?').bind(targetId).run();
+    // audit_events.actor_id is nullable — null it out for any other events this user created
+    await env.DB.prepare('UPDATE audit_events SET actor_id=NULL WHERE actor_id=?').bind(targetId).run();
+    // Cascade-delete all child rows, then the user
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(targetId),
+      env.DB.prepare('DELETE FROM stock_trades WHERE user_id=?').bind(targetId),
+      env.DB.prepare('DELETE FROM scheduled_transfers WHERE user_id=?').bind(targetId),
+      env.DB.prepare('DELETE FROM beneficiaries WHERE user_id=?').bind(targetId),
+      env.DB.prepare('DELETE FROM notifications WHERE user_id=?').bind(targetId),
+      env.DB.prepare('DELETE FROM email_notifications WHERE user_id=?').bind(targetId),
+      env.DB.prepare('DELETE FROM kyc_submissions WHERE user_id=?').bind(targetId),
+      env.DB.prepare("DELETE FROM accounts WHERE user_id=? AND kind='customer'").bind(targetId),
+      env.DB.prepare('DELETE FROM users WHERE id=?').bind(targetId),
+    ]);
+    return json({ ok: true });
+  }
+
   // ── Admin: credit or debit user account ───────────────────────────────────
   if (method === 'POST' && path === '/api/admin/account-adjustment') {
     if (user.role !== 'admin') fail(403, 'FORBIDDEN', 'Administrator access is required.');
@@ -663,7 +788,8 @@ async function route(request: Request, env: Env) {
       // Credit: use existing demo-funding path
       const acctRow = await env.DB.prepare('SELECT number FROM accounts WHERE id=?').bind(targetAccountId).first<{ number: string }>();
       if (!acctRow) fail(404, 'NOT_FOUND', 'Account not found.');
-      return transfer(new Request(request.url, { method: 'POST',
+      return transfer(new Request(request.url, {
+        method: 'POST',
         headers: new Headers({ ...Object.fromEntries(request.headers), 'Idempotency-Key': key, 'Content-Type': 'application/json' }),
         body: JSON.stringify({ recipientAccount: acctRow!.number, amount: input.amount, memo }),
       }), env, user, true);

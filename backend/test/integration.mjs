@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { fileURLToPath } from 'node:url';
 
@@ -24,9 +24,10 @@ test('banking API preserves balances, ownership, sessions and alerts', async (t)
       }
     }
   }
-  await runMigration(new URL('../migrations/0001_initial.sql', import.meta.url));
-  await runMigration(new URL('../migrations/0002_userid_stocks.sql', import.meta.url));
-  await runMigration(new URL('../migrations/0003_realism.sql', import.meta.url));
+  const migrations = new URL('../migrations/', import.meta.url);
+  for (const file of (await readdir(migrations)).filter(name => name.endsWith('.sql')).sort()) {
+    await runMigration(new URL(file, migrations));
+  }
   async function request(path, {method='GET', body, cookie, key, origin='https://school.test'} = {}) {
     const headers = {Origin:origin, 'CF-Connecting-IP':'127.0.0.1'};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -126,6 +127,35 @@ test('banking API preserves balances, ownership, sessions and alerts', async (t)
   const reconciled = await db.prepare("SELECT a.id,a.balance_cents,COALESCE(SUM(CASE WHEN e.side='credit' THEN e.amount_cents ELSE -e.amount_cents END),0) ledger_balance FROM accounts a LEFT JOIN ledger_entries e ON e.account_id=a.id GROUP BY a.id").all();
   assert.ok(reconciled.results.every(x=>x.balance_cents===x.ledger_balance));
   await assert.rejects(db.prepare("UPDATE ledger_entries SET amount_cents=1").run(),/IMMUTABLE_LEDGER/);
+  // Optional KYC must never prevent account access or create duplicate accounts.
+  assert.equal((await request('/kyc/status', {cookie:bob.cookie})).body.kyc_status, 'none');
+  const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+  const docs = {idFront:image, idBack:image, selfie:image, idType:'government_id'};
+  const uploadPath = '/admin/users/' + bob.body.user.id + '/kyc-upload';
+  assert.equal((await request(uploadPath, {method:'POST', body:docs})).status, 401);
+  assert.equal((await request(uploadPath, {method:'POST', cookie:bob.cookie, body:docs})).status, 403);
+  assert.equal((await request('/admin/users/missing/kyc-upload', {method:'POST', cookie:alice.cookie, body:docs})).status, 404);
+  assert.equal((await request(uploadPath, {method:'POST', cookie:alice.cookie, body:{...docs, idType:'invalid'}})).status, 422);
+  const submitted = await request('/kyc/submit', {method:'POST', cookie:bob.cookie, body:docs});
+  assert.equal(submitted.status, 200, JSON.stringify(submitted.body));
+  const uploaded = await request(uploadPath, {method:'POST', cookie:alice.cookie, body:docs});
+  assert.equal(uploaded.status, 200, JSON.stringify(uploaded.body));
+  assert.equal((await request('/kyc/status', {cookie:bob.cookie})).body.kyc_status, 'pending');
+  assert.equal((await request('/accounts', {cookie:bob.cookie})).body.accounts[0].id, bob.account.id);
+  assert.equal((await db.prepare('SELECT status FROM kyc_submissions WHERE id=?').bind(submitted.body.submissionId).first()).status, 'rejected');
+  const audit = await db.prepare("SELECT actor_id FROM audit_events WHERE action='admin_kyc_uploaded' AND target_id=?").bind(uploaded.body.submissionId).first();
+  assert.equal(audit.actor_id, alice.body.user.id);
+  const rejected = await request('/admin/kyc/' + uploaded.body.submissionId + '/reject', {method:'POST', cookie:alice.cookie, body:{reason:'Please provide a clearer image.'}});
+  assert.equal(rejected.status, 200, JSON.stringify(rejected.body));
+  assert.equal((await request('/accounts', {cookie:bob.cookie})).body.accounts[0].id, bob.account.id);
+  const resubmitted = await request('/kyc/submit', {method:'POST', cookie:bob.cookie, body:docs});
+  assert.equal(resubmitted.status, 200);
+  const approved = await request('/admin/kyc/' + resubmitted.body.submissionId + '/approve', {method:'POST', cookie:alice.cookie, body:{}});
+  assert.equal(approved.status, 200, JSON.stringify(approved.body));
+  const finalAccounts = (await request('/accounts', {cookie:bob.cookie})).body.accounts;
+  assert.equal(finalAccounts.length, 1);
+  assert.equal(finalAccounts[0].id, bob.account.id);
+  assert.equal((await request('/kyc/status', {cookie:bob.cookie})).body.kyc_status, 'approved');
   await db.prepare('UPDATE sessions SET expires_at=0 WHERE user_id=?').bind(bob.body.user.id).run();
   assert.equal((await request('/auth/me',{cookie:bob.cookie})).status,401);
 });

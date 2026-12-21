@@ -8,23 +8,19 @@
 <link rel="stylesheet" href="/nnm7zuk.css">
 <style>
 html,body{height:100%;margin:0;overflow:hidden}
-/* Background — main.min.css sets it on .olbModal but also sets background-color:#fff which shows through */
 #olbModal{
   background-image:url(/assets/img/backgrounds/olb-bg.svg)!important;
   background-color:#1a56c4!important;
   background-size:cover!important;
   background-position:center!important;
 }
-/* Force modal open and centered */
 #olbModal{
   display:block!important;opacity:1!important;visibility:visible!important;
   pointer-events:all!important;position:fixed!important;
   top:0!important;left:0!important;right:0!important;bottom:0!important;
   z-index:110!important;overflow-y:auto!important;
 }
-/* Hide the top bar (logo+close) — not needed on standalone page */
 #olbModal .olb__top{display:none!important}
-/* Keep the card centered exactly as main.min.css intends */
 #olbModal .olb__bottom{
   position:fixed!important;
   top:50%!important;left:50%!important;
@@ -40,6 +36,26 @@ html,body{height:100%;margin:0;overflow:hidden}
     margin-bottom:1rem!important;
   }
 }
+
+/* Passcode dots */
+.pc-dot{
+  display:inline-block;width:14px;height:14px;border-radius:50%;
+  border:2px solid #bbb;background:transparent;transition:background .15s;
+}
+.pc-dot.filled{background:#4caf50;border-color:#4caf50}
+
+/* Numpad keys */
+.pc-key{
+  font-size:22px;font-weight:400;color:#231f20;
+  background:#fff;border:none;
+  border-right:1px solid #e0e0e0;border-bottom:1px solid #e0e0e0;
+  padding:18px 0;cursor:pointer;text-align:center;
+  transition:background .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.pc-key:active,.pc-key:focus{background:#f0f4fc;outline:none}
+.pc-key--back{font-size:16px}
+
 /* Footer bar */
 .olb-footer{
   position:fixed;bottom:0;left:0;right:0;
@@ -77,18 +93,59 @@ html,body{height:100%;margin:0;overflow:hidden}
                 <div class="olb__links mt-3"><div><a href="#" title="Forgot Password?">Forgot password</a></div></div>
               </div>
 
-              <!-- Step 2: Password -->
+              <!-- Step 2: Password (default) OR Passcode numpad (toggle) -->
               <div id="olb-step2" style="display:none">
                 <div id="olb-uid-echo" style="font-size:14px;font-weight:600;color:#231f20;margin-bottom:12px;padding:0 2px"></div>
-                <form id="olbPasswordForm" class="olb__login form-inline olb-option" autocomplete="off">
-                  <div class="form-group special olb mb-0">
-                    <div><label for="olb-pw">Password</label> <input type="password" class="form-control" id="olb-pw" name="password" autocomplete="current-password" required=""></div>
-                    <div class="submit"><input type="submit" class="btn" value="Login"></div>
+
+                <!-- Password panel -->
+                <div id="olb-pw-panel">
+                  <form id="olbPasswordForm" class="olb__login form-inline olb-option" autocomplete="off">
+                    <div class="form-group special olb mb-0">
+                      <div><label for="olb-pw">Password</label> <input type="password" class="form-control" id="olb-pw" name="password" autocomplete="current-password" required=""></div>
+                      <div class="submit"><input type="submit" class="btn" value="Login"></div>
+                    </div>
+                  </form>
+                  <div class="olb__links mt-3" style="display:flex;justify-content:space-between;align-items:center">
+                    <div><a href="#" id="olb-back-pw">&#8592; Back</a></div>
+                    <div style="display:flex;gap:12px;align-items:center">
+                      <a href="#" id="olb-use-passcode" title="Use passcode instead">Use passcode</a>
+                      <a href="#" title="Forgot Password?">Forgot password</a>
+                    </div>
                   </div>
-                </form>
-                <div class="olb__links mt-3" style="display:flex;justify-content:space-between">
-                  <div><a href="#" id="olb-back">&#8592; Back</a></div>
-                  <div><a href="#" title="Forgot Password?">Forgot password</a></div>
+                </div>
+
+                <!-- Passcode panel (hidden by default) -->
+                <div id="olb-pc-panel" style="display:none">
+                  <p id="pc-prompt" style="text-align:center;font-size:15px;color:#231f20;margin-bottom:10px">Enter passcode</p>
+
+                  <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:24px">
+                    <span class="pc-dot" id="pc-dot-0"></span>
+                    <span class="pc-dot" id="pc-dot-1"></span>
+                    <span class="pc-dot" id="pc-dot-2"></span>
+                    <span class="pc-dot" id="pc-dot-3"></span>
+                  </div>
+
+                  <div id="olb-numpad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #e0e0e0;border-left:1px solid #e0e0e0">
+                    <button class="pc-key" data-k="1">1</button>
+                    <button class="pc-key" data-k="2">2</button>
+                    <button class="pc-key" data-k="3">3</button>
+                    <button class="pc-key" data-k="4">4</button>
+                    <button class="pc-key" data-k="5">5</button>
+                    <button class="pc-key" data-k="6">6</button>
+                    <button class="pc-key" data-k="7">7</button>
+                    <button class="pc-key" data-k="8">8</button>
+                    <button class="pc-key" data-k="9">9</button>
+                    <span style="border-right:1px solid #e0e0e0;border-bottom:1px solid #e0e0e0"></span>
+                    <button class="pc-key" data-k="0">0</button>
+                    <button class="pc-key pc-key--back" id="pc-back-btn" aria-label="Backspace">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="olb__links mt-3" style="display:flex;justify-content:space-between;align-items:center">
+                    <div><a href="#" id="olb-back-pc">&#8592; Back</a></div>
+                    <div><a href="#" id="olb-use-password">Use password instead</a></div>
+                  </div>
                 </div>
               </div>
 
@@ -118,14 +175,17 @@ html,body{height:100%;margin:0;overflow:hidden}
 (function(){
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  var step1    = document.getElementById('olb-step1');
-  var step2    = document.getElementById('olb-step2');
-  var uidInput = document.getElementById('olb-login-id');
-  var pwInput  = document.getElementById('olb-pw');
-  var uidEcho  = document.getElementById('olb-uid-echo');
-  var msg      = document.getElementById('olb-msg');
+  var step1     = document.getElementById('olb-step1');
+  var step2     = document.getElementById('olb-step2');
+  var pwPanel   = document.getElementById('olb-pw-panel');
+  var pcPanel   = document.getElementById('olb-pc-panel');
+  var uidInput  = document.getElementById('olb-login-id');
+  var pwInput   = document.getElementById('olb-pw');
+  var uidEcho   = document.getElementById('olb-uid-echo');
+  var msg       = document.getElementById('olb-msg');
+  var pcPrompt  = document.getElementById('pc-prompt');
 
-  // Floating label behaviour (replicates script.min.js)
+  // ── Floating labels ─────────────────────────────────────────────────────────
   function floatLabel(input) {
     var label = input.previousElementSibling;
     if (!label || label.tagName !== 'LABEL') return;
@@ -136,38 +196,73 @@ html,body{height:100%;margin:0;overflow:hidden}
     }
   }
   [uidInput, pwInput].forEach(function(inp) {
-    inp.addEventListener('focus',  function(){ floatLabel(this); });
-    inp.addEventListener('blur',   function(){ floatLabel(this); });
-    inp.addEventListener('input',  function(){ floatLabel(this); });
+    inp.addEventListener('focus', function(){ floatLabel(this); });
+    inp.addEventListener('blur',  function(){ floatLabel(this); });
+    inp.addEventListener('input', function(){ floatLabel(this); });
   });
 
   // Pre-fill saved User ID
   var saved = localStorage.getItem('fhb-uid');
   if (saved) { uidInput.value = saved; floatLabel(uidInput); }
 
-  // Step 1 → Step 2
+  // ── Passcode state ──────────────────────────────────────────────────────────
+  var PASSCODE_LEN = 4;
+  var passcode = '';
+  var submitting = false;
+  // mode: 'enter' | 'create' | 'confirm'
+  var pcMode = 'enter';
+  var firstPin = '';
+
+  function setPcMode(m) {
+    pcMode = m;
+    passcode = '';
+    updateDots();
+    if (m === 'enter')   pcPrompt.textContent = 'Enter passcode';
+    if (m === 'create')  pcPrompt.textContent = 'Create a passcode';
+    if (m === 'confirm') pcPrompt.textContent = 'Confirm your passcode';
+    msg.textContent = '';
+  }
+
+  function updateDots() {
+    for (var i = 0; i < PASSCODE_LEN; i++) {
+      var dot = document.getElementById('pc-dot-' + i);
+      if (i < passcode.length) dot.classList.add('filled');
+      else                     dot.classList.remove('filled');
+    }
+  }
+
+  function showPwPanel() {
+    pwPanel.style.display = '';
+    pcPanel.style.display = 'none';
+    msg.textContent = '';
+    setTimeout(function(){ pwInput.focus(); }, 50);
+  }
+
+  function showPcPanel(mode) {
+    pwPanel.style.display = 'none';
+    pcPanel.style.display = '';
+    setPcMode(mode || 'enter');
+  }
+
+  function redirectAfterLogin(data) {
+    window.location.href = (data.user && data.user.role === 'admin') ? '/admin' : '/dashboard';
+  }
+
+  // ── Step 1 → Step 2 ─────────────────────────────────────────────────────────
   document.getElementById('olbLoginForm').addEventListener('submit', function(e){
     e.preventDefault();
     var uid = uidInput.value.trim();
     if (!uid) { msg.textContent = 'Please enter your User ID.'; return; }
     msg.textContent = '';
     uidEcho.textContent = uid;
+    pwInput.value = '';
+    passcode = ''; firstPin = ''; updateDots();
     step1.style.display = 'none';
     step2.style.display = 'block';
-    setTimeout(function(){ pwInput.focus(); }, 50);
+    showPwPanel();
   });
 
-  // Back
-  document.getElementById('olb-back').addEventListener('click', function(e){
-    e.preventDefault();
-    step2.style.display = 'none';
-    step1.style.display = 'block';
-    pwInput.value = '';
-    msg.textContent = '';
-    setTimeout(function(){ uidInput.focus(); }, 50);
-  });
-
-  // Step 2 → Authenticate
+  // ── Password form submit ────────────────────────────────────────────────────
   document.getElementById('olbPasswordForm').addEventListener('submit', async function(e){
     e.preventDefault();
     var userId   = uidInput.value.trim();
@@ -188,20 +283,154 @@ html,body{height:100%;margin:0;overflow:hidden}
         msg.textContent = (data.error && data.error.message) ? data.error.message : 'Incorrect User ID or password.';
         btn.disabled = false; btn.value = 'Login'; return;
       }
-      // Gate: redirect to KYC if not approved
-      var kycStatus = data.user && data.user.kyc_status;
-      if (data.user && data.user.role === 'admin') {
-        window.location.href = '/admin';
-      } else if (kycStatus === 'none' || kycStatus === 'pending' || kycStatus === 'rejected') {
-        window.location.href = '/dashboard/kyc';
-      } else {
-        window.location.href = '/dashboard';
-      }
+      redirectAfterLogin(data);
     } catch(ex) {
       msg.textContent = 'Network error. Check your connection.';
       btn.disabled = false; btn.value = 'Login';
     }
   });
+
+  // ── Toggle: switch to passcode panel ───────────────────────────────────────
+  document.getElementById('olb-use-passcode').addEventListener('click', function(e){
+    e.preventDefault();
+    msg.textContent = '';
+    // Determine mode: if user has no passcode yet, go to 'create'; otherwise 'enter'
+    // We'll start with 'enter' and let the numpad submit fail gracefully with a helpful message
+    showPcPanel('enter');
+  });
+
+  // ── Toggle: switch back to password panel ──────────────────────────────────
+  document.getElementById('olb-use-password').addEventListener('click', function(e){
+    e.preventDefault();
+    showPwPanel();
+  });
+
+  // ── Numpad clicks ───────────────────────────────────────────────────────────
+  document.getElementById('olb-numpad').addEventListener('click', function(e) {
+    var btn = e.target.closest('.pc-key');
+    if (!btn || submitting) return;
+
+    if (btn.id === 'pc-back-btn') {
+      passcode = passcode.slice(0, -1);
+      updateDots();
+      return;
+    }
+
+    var digit = btn.getAttribute('data-k');
+    if (digit !== null && passcode.length < PASSCODE_LEN) {
+      passcode += digit;
+      updateDots();
+      if (passcode.length === PASSCODE_LEN) {
+        setTimeout(submitPasscode, 120);
+      }
+    }
+  });
+
+  async function submitPasscode() {
+    if (submitting) return;
+
+    // Create mode: store first entry, switch to confirm
+    if (pcMode === 'create') {
+      firstPin = passcode;
+      setPcMode('confirm');
+      return;
+    }
+
+    // Confirm mode: verify match, then save
+    if (pcMode === 'confirm') {
+      if (passcode !== firstPin) {
+        msg.textContent = "Passcodes don't match. Try again.";
+        firstPin = '';
+        setPcMode('create');
+        return;
+      }
+      submitting = true;
+      try {
+        var res = await fetch('/api/auth/set-passcode', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: passcode })
+        });
+        var data = await res.json();
+        if (!res.ok) {
+          msg.textContent = (data.error && data.error.message) || 'Could not save passcode.';
+          firstPin = ''; setPcMode('create'); submitting = false; return;
+        }
+        // Passcode saved — now sign in with it
+        var userId = uidInput.value.trim();
+        var res2 = await fetch('/api/auth/login', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: userId, passcode: passcode })
+        });
+        var data2 = await res2.json();
+        if (!res2.ok) {
+          msg.textContent = (data2.error && data2.error.message) || 'Sign-in failed. Please use your password.';
+          submitting = false; showPwPanel(); return;
+        }
+        redirectAfterLogin(data2);
+      } catch(ex) {
+        msg.textContent = 'Network error. Check your connection.';
+        firstPin = ''; setPcMode('create'); submitting = false;
+      }
+      return;
+    }
+
+    // Enter mode: authenticate with passcode
+    submitting = true;
+    msg.textContent = '';
+    var userId = uidInput.value.trim();
+    localStorage.setItem('fhb-uid', userId);
+    try {
+      var res  = await fetch('/api/auth/login', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: userId, passcode: passcode })
+      });
+      var data = await res.json();
+      if (!res.ok) {
+        var errCode = data.error && data.error.code;
+        if (errCode === 'NO_PASSCODE') {
+          // User hasn't set a passcode yet — prompt to create one
+          // But we need a session first; they must log in with password
+          msg.textContent = "You haven't set a passcode yet. Please sign in with your password first.";
+          passcode = ''; updateDots(); submitting = false;
+          setTimeout(function(){ showPwPanel(); }, 1800);
+          return;
+        }
+        msg.textContent = (data.error && data.error.message) ? data.error.message : 'Incorrect passcode.';
+        passcode = ''; updateDots(); submitting = false; return;
+      }
+      redirectAfterLogin(data);
+    } catch(ex) {
+      msg.textContent = 'Network error. Check your connection.';
+      passcode = ''; updateDots(); submitting = false;
+    }
+  }
+
+  // ── Back buttons ────────────────────────────────────────────────────────────
+  function goBackToStep1() {
+    step2.style.display = 'none';
+    step1.style.display = 'block';
+    pwInput.value = '';
+    passcode = ''; firstPin = ''; updateDots();
+    msg.textContent = '';
+    // Reset password form button
+    var btn = document.querySelector('#olbPasswordForm input[type=submit]');
+    if (btn) { btn.disabled = false; btn.value = 'Login'; }
+    // Reset panels for next time
+    pwPanel.style.display = '';
+    pcPanel.style.display = 'none';
+    setTimeout(function(){ uidInput.focus(); }, 50);
+  }
+
+  document.getElementById('olb-back-pw').addEventListener('click', function(e){
+    e.preventDefault(); goBackToStep1();
+  });
+  document.getElementById('olb-back-pc').addEventListener('click', function(e){
+    e.preventDefault(); goBackToStep1();
+  });
+
 })();
 </script>
 

@@ -54,7 +54,7 @@ h1{font-size:18px;font-weight:700;margin-bottom:6px;text-align:center}
     <p class="sub">Enroll in online banking</p>
 
     <div class="notice">
-      After registration you'll be asked to verify your identity. Your account will be activated once an administrator approves your documents.
+      Your account is ready immediately after registration. You can manage your profile and identity verification from your dashboard.
     </div>
 
     <div class="field">
@@ -152,7 +152,7 @@ h1{font-size:18px;font-weight:700;margin-bottom:6px;text-align:center}
       var res=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name,email,userId,password:pw,simulationAcknowledged:true})});
       var data=await res.json();
       if(!res.ok){ msg.textContent=data.error?.message||'Registration failed.'; btn.disabled=false; btn.textContent='Create account'; return; }
-      window.location.href='/dashboard/kyc';
+      window.location.href='/dashboard';
     }catch(ex){
       msg.textContent='Network error. Check your connection.';
       btn.disabled=false; btn.textContent='Create account';

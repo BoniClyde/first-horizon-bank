@@ -27,3 +27,8 @@
   .dashboard-tabs svg{width:20px;height:20px}
 }
 @media(prefers-reduced-motion:reduce){.dashboard-sidebar{transition:none}}
+
+/* Profile verification reminder */
+.verification-notice{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 18px;padding:12px 16px;border:1px solid #e8c568;border-radius:10px;background:#fffbeb;color:#854d0e;font-size:14px}
+.verification-notice[hidden]{display:none}
+.verification-notice a{margin-left:auto;color:#854d0e;font-weight:600;text-decoration:underline}

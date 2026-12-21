@@ -249,6 +249,7 @@ tr:hover td{background:#f8fafc}
         <span class="box-title">KYC Submissions</span>
         <div style="display:flex;gap:8px">
           <select id="kyc-filter" style="font-size:12px;padding:4px 8px;border:1px solid var(--line);border-radius:6px">
+            <option value="all">All</option>
             <option value="pending">Pending</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
@@ -467,6 +468,47 @@ tr:hover td{background:#f8fafc}
   </div>
 </div>
 
+<!-- ════ KYC UPLOAD MODAL (admin uploads on behalf of user) ════ -->
+<div class="overlay" id="kyc-upload-modal" hidden>
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Upload KYC Documents</span>
+      <button class="modal-close" onclick="closeModal('kyc-upload-modal')">&#215;</button>
+    </div>
+    <p id="kyc-upload-for" style="font-size:13px;color:var(--mute);margin-bottom:14px"></p>
+    <div id="kyc-upload-alert" class="alert"></div>
+    <div class="form-group">
+      <label>Document type</label>
+      <select id="kyu-id-type">
+        <option value="government_id">Government ID</option>
+        <option value="drivers_license">Driver's License</option>
+        <option value="passport">Passport</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Front of ID</label>
+        <input type="file" id="kyu-front" accept="image/*" style="padding:6px;border:1.5px solid var(--line);border-radius:8px">
+        <img id="kyu-front-preview" style="display:none;width:100%;margin-top:6px;border-radius:6px;max-height:120px;object-fit:cover;border:1px solid var(--line)">
+      </div>
+      <div class="form-group">
+        <label>Back of ID</label>
+        <input type="file" id="kyu-back" accept="image/*" style="padding:6px;border:1.5px solid var(--line);border-radius:8px">
+        <img id="kyu-back-preview" style="display:none;width:100%;margin-top:6px;border-radius:6px;max-height:120px;object-fit:cover;border:1px solid var(--line)">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Selfie with ID</label>
+      <input type="file" id="kyu-selfie" accept="image/*" style="padding:6px;border:1.5px solid var(--line);border-radius:8px">
+      <img id="kyu-selfie-preview" style="display:none;width:100%;margin-top:6px;border-radius:6px;max-height:120px;object-fit:cover;border:1px solid var(--line)">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="kyu-save-btn">Upload &amp; Submit</button>
+      <button class="btn btn-ghost" onclick="closeModal('kyc-upload-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <script src="/assets/js/bank.js"></script>
 <script>
 (function(){
@@ -518,11 +560,17 @@ async function loadKyc(){
   try {
     var data = await Bank.api('/admin/kyc?status='+status);
     var subs = data.submissions || [];
-    // Update badge
-    if (status === 'pending') {
+    // Update badge — always counts pending regardless of current filter
+    if (status === 'pending' || status === 'all') {
+      var pendingCount = subs.filter(function(s){ return s.status === 'pending'; }).length;
       var badge = document.getElementById('kyc-badge');
-      badge.textContent = subs.length;
-      badge.style.display = subs.length > 0 ? 'inline' : 'none';
+      if (status === 'pending') {
+        badge.textContent = subs.length;
+        badge.style.display = subs.length > 0 ? 'inline' : 'none';
+      } else {
+        badge.textContent = pendingCount;
+        badge.style.display = pendingCount > 0 ? 'inline' : 'none';
+      }
     }
     if (!subs.length) { list.innerHTML='<p style="color:var(--mute);text-align:center;padding:24px">No '+status+' submissions</p>'; return; }
     list.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>User ID</th><th>ID Type</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>'
@@ -542,7 +590,7 @@ async function loadKyc(){
       +'</tbody></table></div>';
     list.querySelectorAll('[data-kyc-review]').forEach(function(button, index){
       button.addEventListener('click', function(){
-        openKycModal(subs[index].id, subs[index].name);
+        openKycModal(subs[index].id, subs[index].name, subs[index].status, subs[index].rejection_reason);
       });
     });
   } catch(err) {
@@ -552,18 +600,39 @@ async function loadKyc(){
 document.getElementById('kyc-filter').addEventListener('change', loadKyc);
 document.getElementById('kyc-refresh-btn').addEventListener('click', loadKyc);
 
-async function openKycModal(subId, name) {
+async function openKycModal(subId, name, status, rejectionReason) {
   currentKycSub = subId;
   document.getElementById('kyc-modal-name').textContent = name;
   document.getElementById('kyc-modal-msg').textContent = '';
-  document.getElementById('kyc-approve-btn').disabled = false;
-  document.getElementById('kyc-approve-btn').textContent = 'Approve';
-  document.getElementById('kyc-reject-btn').disabled = false;
-  document.getElementById('kyc-reject-btn').textContent = 'Reject';
   document.getElementById('kyc-reject-reason').value = '';
   document.getElementById('img-front').src = '';
   document.getElementById('img-back').src = '';
   document.getElementById('img-selfie').src = '';
+
+  var approveBtn = document.getElementById('kyc-approve-btn');
+  var rejectBtn  = document.getElementById('kyc-reject-btn');
+  var reasonInput = document.getElementById('kyc-reject-reason');
+  var msgEl = document.getElementById('kyc-modal-msg');
+
+  if (status === 'approved') {
+    approveBtn.disabled = true;  approveBtn.textContent = 'Approved';
+    rejectBtn.disabled  = true;  rejectBtn.textContent  = 'Reject';
+    reasonInput.disabled = true;
+    msgEl.textContent = 'This submission has already been approved.';
+    msgEl.style.color = '#15803d';
+  } else if (status === 'rejected') {
+    approveBtn.disabled = false; approveBtn.textContent = 'Approve';
+    rejectBtn.disabled  = true;  rejectBtn.textContent  = 'Rejected';
+    reasonInput.disabled = true;
+    msgEl.textContent = 'Rejected: ' + (rejectionReason || '—');
+    msgEl.style.color = '#c62828';
+  } else {
+    approveBtn.disabled = false; approveBtn.textContent = 'Approve';
+    rejectBtn.disabled  = false; rejectBtn.textContent  = 'Reject';
+    reasonInput.disabled = false;
+    msgEl.style.color = '#c62828';
+  }
+
   document.getElementById('kyc-modal').style.display = 'block';
   try {
     var imgs = await Bank.api('/admin/kyc/'+subId+'/images');
@@ -640,7 +709,15 @@ async function loadUsers(offset=0){
         $('fund-recipient').value=a.number;
         switchPanel(document.querySelector('[data-panel="funding"]'));
       };
-      actCell.append(editBtn,blockBtn,adjBtn,fundBtn);
+      // KYC upload
+      const kycBtn=document.createElement('button');
+      kycBtn.className='btn btn-ghost btn-sm'; kycBtn.textContent='Upload KYC';
+      kycBtn.onclick=()=>openKycUploadModal(a.user_id_pk, a.name);
+      // Delete
+      const delBtn=document.createElement('button');
+      delBtn.className='btn btn-danger btn-sm'; delBtn.textContent='Delete';
+      delBtn.onclick=()=>deleteUser(a.user_id_pk, a.name, tr);
+      actCell.append(editBtn,blockBtn,adjBtn,fundBtn,kycBtn,delBtn);
       $('users-tbody').appendChild(tr);
     }
     if(!data.accounts.length && offset===0) $('users-tbody').innerHTML='<tr><td colspan="7" class="empty-row">No users found.</td></tr>';
@@ -700,6 +777,87 @@ async function blockUser(userId,block,btn,tr){
     loadUsers(0);
   }catch(e){alert('Failed: '+e.message);btn.disabled=false;}
 }
+
+async function deleteUser(userId, name, tr){
+  if(!confirm('Permanently delete "'+name+'"?\n\nThis will remove their account, sessions, KYC records, and all related data. This cannot be undone.')) return;
+  try{
+    await Bank.api('/admin/users/'+userId,{method:'DELETE'});
+    tr.remove();
+  }catch(e){alert('Delete failed: '+e.message);}
+}
+
+/* ── KYC upload on behalf of user ── */
+var kyuUserId = null;
+
+function fileToB64(file) {
+  return new Promise(function(resolve, reject) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function() {
+      URL.revokeObjectURL(url);
+      var maxDim = 1200, w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.80));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+function wirePreview(inputId, previewId) {
+  document.getElementById(inputId).addEventListener('change', async function() {
+    var file = this.files[0]; if (!file) return;
+    var b64 = await fileToB64(file);
+    var preview = document.getElementById(previewId);
+    preview.src = b64; preview.style.display = 'block';
+  });
+}
+wirePreview('kyu-front',  'kyu-front-preview');
+wirePreview('kyu-back',   'kyu-back-preview');
+wirePreview('kyu-selfie', 'kyu-selfie-preview');
+
+function openKycUploadModal(userId, name) {
+  kyuUserId = userId;
+  $('kyc-upload-for').textContent = 'Uploading documents for: ' + name;
+  $('kyu-front').value = ''; $('kyu-front-preview').style.display = 'none';
+  $('kyu-back').value  = ''; $('kyu-back-preview').style.display  = 'none';
+  $('kyu-selfie').value= ''; $('kyu-selfie-preview').style.display= 'none';
+  $('kyu-id-type').value = 'government_id';
+  $('kyc-upload-alert').classList.remove('show');
+  $('kyc-upload-modal').hidden = false;
+}
+
+$('kyu-save-btn').onclick = async function() {
+  var frontFile  = $('kyu-front').files[0];
+  var backFile   = $('kyu-back').files[0];
+  var selfieFile = $('kyu-selfie').files[0];
+  if (!frontFile || !backFile || !selfieFile) {
+    flash('kyc-upload-alert', 'Please upload all three images.', 'danger'); return;
+  }
+  this.disabled = true; this.textContent = 'Uploading…';
+  try {
+    var [idFront, idBack, selfie] = await Promise.all([
+      fileToB64(frontFile), fileToB64(backFile), fileToB64(selfieFile)
+    ]);
+    await Bank.api('/admin/users/'+kyuUserId+'/kyc-upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idFront, idBack, selfie, idType: $('kyu-id-type').value })
+    });
+    flash('kyc-upload-alert', 'Documents uploaded. Submission is pending review.', 'success');
+    setTimeout(function(){ closeModal('kyc-upload-modal'); }, 1500);
+  } catch(e) {
+    flash('kyc-upload-alert', e.message, 'danger');
+  } finally {
+    this.disabled = false; this.textContent = 'Upload & Submit';
+  }
+};
 
 function openAdjustModal(acct){
   $('adj-account-display').value=acct.number+' — '+acct.name+' ('+fmt(acct.balance_cents)+')';
