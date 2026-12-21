@@ -52,4 +52,9 @@ END;
 CREATE TRIGGER immutable_transfer_update BEFORE UPDATE ON transfers BEGIN SELECT RAISE(ABORT,'IMMUTABLE_TRANSFER'); END;
 CREATE TRIGGER immutable_transfer_delete BEFORE DELETE ON transfers BEGIN SELECT RAISE(ABORT,'IMMUTABLE_TRANSFER'); END;
 
+-- Abort if any actual references are broken before clearing deferred counters.
+CREATE TABLE migration_fk_guard (violations INTEGER CHECK (violations = 0));
+INSERT INTO migration_fk_guard SELECT COUNT(*) FROM pragma_foreign_key_check;
+DROP TABLE migration_fk_guard;
+PRAGMA defer_foreign_keys = OFF;
 PRAGMA foreign_key_check;
